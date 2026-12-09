@@ -55,9 +55,10 @@ class SpotifyClient:
                 self._refresh()
                 refreshed = True
                 continue
-            if r.status_code == 429 and attempt < MAX_RETRIES:
+            # 5xx de Spotify suelen ser pasajeros (502/503): mismo backoff que el 429.
+            if (r.status_code == 429 or r.status_code >= 500) and attempt < MAX_RETRIES:
                 wait = max(float(r.headers.get("Retry-After", 0)), 2**attempt)
-                log.info("429 de Spotify, reintento en %.0fs", wait)
+                log.info("%s de Spotify, reintento en %.0fs", r.status_code, wait)
                 time.sleep(wait)
                 continue
             r.raise_for_status()
@@ -83,7 +84,29 @@ class SpotifyClient:
         return items[:max_items]
 
     def recently_played(self) -> list[dict]:
-        return [it["track"] for it in self._get("/me/player/recently-played", limit=50)["items"]]
+        """Items crudos: `track`, `played_at` y `context` (playlist/álbum de origen o None)."""
+        return self._get("/me/player/recently-played", limit=50)["items"]
+
+    def playlist_tracks(self, playlist_id: str, max_items: int = 100) -> list[dict]:
+        """Solo funciona con playlists propias; las ajenas responden 404 desde 2026."""
+        items: list[dict] = []
+        while len(items) < max_items:
+            page = self._get(f"/playlists/{playlist_id}/items", limit=50, offset=len(items))
+            items += [it["item"] for it in page["items"]]
+            if not page.get("next"):
+                break
+        return items[:max_items]
+
+    def saved_shows(self) -> list[dict]:
+        return [it["show"] for it in self._get("/me/shows", limit=50)["items"]]
+
+    def search_shows(self, query: str) -> list[dict]:
+        r = self._get("/search", q=query, type="show", limit=10)  # 10 es el máximo
+        return [s for s in r["shows"]["items"] if s]
+
+    def show_episodes(self, show_id: str) -> list[dict]:
+        # La doc no garantiza el orden; quien llama ordena por fecha.
+        return self._get(f"/shows/{show_id}/episodes", limit=20)["items"]
 
     def create_playlist(self, name: str, description: str = "", public: bool = False) -> str:
         r = self._request(

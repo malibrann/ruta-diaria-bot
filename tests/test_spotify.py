@@ -91,3 +91,13 @@ def test_saved_tracks_paginates_and_unwraps(client: SpotifyClient) -> None:
     tracks = client.saved_tracks()
     assert [t["id"] for t in tracks] == list(range(51))
     assert route.calls[1].request.url.params["offset"] == "50"
+
+
+@respx.mock
+def test_5xx_is_retried(client: SpotifyClient, no_sleep: list[float]) -> None:
+    token_route(respx)
+    respx.get(f"{API}/me/shows").mock(
+        side_effect=[httpx.Response(502), httpx.Response(200, json={"items": []})]
+    )
+    assert client.saved_shows() == []
+    assert no_sleep == [1]

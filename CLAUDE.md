@@ -74,8 +74,9 @@ timezone: America/Mexico_City
 playlist_name: "Mi Ruta Diaria"
 playlist_id: null              # si es null, el bot la crea y loguea el ID para fijarlo aquí
 
-duration_min: 50
-podcast_min: 20
+duration_min: 50               # música + podcasts descubiertos (los fijos van aparte)
+duration_max: 90
+podcast_min: 20                # podcasts descubiertos: al menos esto, hasta (max − 2·tol)/2
 tolerance_min: 3
 
 mix:                           # proporciones dentro del bloque de música
@@ -87,13 +88,13 @@ layout:
   songs_per_block: 4           # canciones entre episodios
 
 podcasts:
-  - id: <spotify_show_id>
-    name: "Noticiero corto"
-    priority: 1
-  - id: <spotify_show_id>
-    name: "Datos curiosos"
-    priority: 2
-podcast_max_age_days: 3        # ignorar episodios más viejos
+  max_age_days: 7              # ignorar episodios más viejos
+  pinned:                      # si hay episodio nuevo, va al final, SIN contar en duration_min
+    - id: <spotify_show_id>
+      name: CREATIVO
+  language: es
+  queries: [noticias, ciencia, historia, biología, datos curiosos]   # descubrimiento por búsqueda
+  blocklist: [asmr, dormir]    # palabras en el nombre del show que lo descartan
 
 themes:                        # tema = tags de Last.fm + artistas semilla
   reggaeton_mexa:
@@ -118,12 +119,14 @@ history:
 ## Algoritmo diario
 1. **Perfil de gusto:** top artists (3 rangos de tiempo) + top tracks + guardadas → conjunto de artistas "afines" con peso (short_term pesa más).
 2. **Pools de candidatos:**
-   - `safe`: top tracks y guardadas.
+   - `safe`: top tracks, guardadas, recientes y el contenido de mis playlists propias reproducidas recientemente (las ajenas dan 404; se excluye la del bot).
    - `discovery`: `artist.getSimilar` de mis top artists → `artist.getTopTracks` → resolver a URI → excluir canciones ya en mi biblioteca o en el historial.
    - `theme`: `tag.getTopTracks` de cada tag + top tracks de las semillas y de sus similares → resolver a URI.
 3. **Scoring** (función pura): +afinidad si el artista está en mi perfil o es similar a uno de él (match de Last.fm); −penalización si sonó en los últimos `no_repeat_days`; descartar si excede `max_per_artist`. Aleatoriedad controlada con seed = fecha, para que un mismo día sea reproducible.
-4. **Podcasts:** por prioridad, el episodio más reciente que no esté `fully_played` y tenga menos de `podcast_max_age_days`. Llenar `podcast_min` con tolerancia. Si un episodio excede el presupuesto, permitirlo solo si es el único y recortar la música para respetar `duration_min`.
-5. **Llenado de música:** presupuesto = `duration_min − duración real de podcasts`. Repartir por `mix` y llenar cada pool en forma greedy por score hasta el tiempo objetivo ± tolerancia.
+4. **Podcasts:** dos tipos.
+   - `pinned`: el episodio más reciente no `fully_played` y de menos de `max_age_days` se agrega al final, sin importar su duración ni contar en `duration_min` (ej. 50 min + CREATIVO).
+   - Descubiertos: `GET /search?type=show` con cada query, filtrar por idioma y `blocklist`, sortear con la seed del día, y del último episodio no escuchado de cada show (entre 3 min y `podcast_min` + tolerancia) llenar `podcast_min` greedy. Nunca se aceptan episodios que excedan el presupuesto.
+5. **Llenado de música:** con P = podcasts descubiertos, música ∈ [max(`duration_min` − P, P), +2·tol] y nunca más de `duration_max` − P; así el total queda en 50–90 min y nunca hay más podcast que música. Repartir por `mix` y llenar cada pool en forma greedy por score hasta el tiempo objetivo ± tolerancia.
 6. **Intercalado:** `songs_per_block` canciones → 1 episodio → … ; nunca dos episodios seguidos; nunca el mismo artista consecutivo.
 7. **Escritura:** `PUT /playlists/{id}/items` con todas las URIs (reemplaza). Actualizar la descripción con fecha y tema del día.
 8. **Historial:** agregar las URIs a `state/history.json` con la fecha; podar las entradas de más de 30 días.

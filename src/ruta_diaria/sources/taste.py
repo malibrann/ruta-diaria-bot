@@ -1,12 +1,17 @@
 """Perfil de gusto y pool "seguras": top tracks, guardadas y recientes."""
 
+import logging
 from collections import defaultdict
+
+import httpx
 
 from ruta_diaria.clients.spotify import SpotifyClient
 from ruta_diaria.models import Track
 
 RANGE_WEIGHTS = {"short_term": 3.0, "medium_term": 2.0, "long_term": 1.0}
 TRACK_ARTIST_WEIGHT = 0.5
+
+log = logging.getLogger(__name__)
 
 
 def parse_track(raw: dict | None) -> Track | None:
@@ -42,10 +47,32 @@ def dedupe(tracks: list[Track]) -> list[Track]:
     return out
 
 
-def fetch_taste(spotify: SpotifyClient) -> tuple[dict[str, float], list[Track]]:
-    """Devuelve (perfil, pool seguro)."""
+def recent_playlist_ids(recent: list[dict], exclude: str | None) -> list[str]:
+    """Playlists de donde salieron las reproducciones recientes, sin repetir ni `exclude`."""
+    ids: list[str] = []
+    for it in recent:
+        uri = (it.get("context") or {}).get("uri", "")
+        if uri.startswith("spotify:playlist:"):
+            pid = uri.rsplit(":", 1)[1]
+            if pid != exclude and pid not in ids:
+                ids.append(pid)
+    return ids
+
+
+def fetch_taste(
+    spotify: SpotifyClient, exclude_playlist: str | None = None
+) -> tuple[dict[str, float], list[Track]]:
+    """Devuelve (perfil, pool seguro). `exclude_playlist`: la del bot, para no alimentarse de sí."""
     top_artists = {r: spotify.top("artists", r) for r in RANGE_WEIGHTS}
+    recent = spotify.recently_played()
     raw = [t for r in RANGE_WEIGHTS for t in spotify.top("tracks", r)]
-    raw += spotify.saved_tracks() + spotify.recently_played()
+    raw += spotify.saved_tracks() + [it["track"] for it in recent]
+    for pid in recent_playlist_ids(recent, exclude_playlist):
+        try:
+            raw += spotify.playlist_tracks(pid)
+        except httpx.HTTPStatusError as e:
+            if e.response.status_code not in (403, 404):
+                raise
+            log.info("Playlist %s no es tuya; Spotify no da su contenido.", pid)
     tracks = dedupe([t for t in map(parse_track, raw) if t])
     return build_profile(top_artists, tracks), tracks
