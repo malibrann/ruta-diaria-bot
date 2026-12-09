@@ -1,0 +1,106 @@
+"""Cliente delgado de la Web API de Spotify (auth por refresh token + endpoints usados)."""
+
+import logging
+import time
+
+import httpx
+
+API = "https://api.spotify.com/v1"
+TOKEN_URL = "https://accounts.spotify.com/api/token"
+MAX_RETRIES = 3
+MAX_ITEMS_PER_REQUEST = 100
+
+log = logging.getLogger(__name__)
+
+
+class SpotifyClient:
+    def __init__(
+        self,
+        client_id: str,
+        client_secret: str,
+        refresh_token: str,
+        http: httpx.Client | None = None,
+    ) -> None:
+        self._auth = (client_id, client_secret)
+        self._refresh_token = refresh_token
+        self._http = http or httpx.Client(timeout=20)
+        self._access_token: str | None = None
+
+    def _refresh(self) -> None:
+        r = self._http.post(
+            TOKEN_URL,
+            auth=self._auth,
+            data={"grant_type": "refresh_token", "refresh_token": self._refresh_token},
+        )
+        r.raise_for_status()
+        body = r.json()
+        self._access_token = body["access_token"]
+        if new := body.get("refresh_token"):
+            # El viejo deja de servir; en Actions hay que actualizar el secret a mano.
+            self._refresh_token = new
+            log.warning("Spotify rotó el refresh token: actualiza SPOTIFY_REFRESH_TOKEN.")
+
+    def _request(self, method: str, path: str, **kwargs) -> httpx.Response:
+        if self._access_token is None:
+            self._refresh()
+        refreshed = False
+        for attempt in range(MAX_RETRIES + 1):
+            r = self._http.request(
+                method,
+                f"{API}{path}",
+                headers={"Authorization": f"Bearer {self._access_token}"},
+                **kwargs,
+            )
+            if r.status_code == 401 and not refreshed:
+                self._refresh()
+                refreshed = True
+                continue
+            if r.status_code == 429 and attempt < MAX_RETRIES:
+                wait = max(float(r.headers.get("Retry-After", 0)), 2**attempt)
+                log.info("429 de Spotify, reintento en %.0fs", wait)
+                time.sleep(wait)
+                continue
+            r.raise_for_status()
+            return r
+        r.raise_for_status()
+        return r
+
+    def _get(self, path: str, **params: object) -> dict:
+        return self._request("GET", path, params=params).json()
+
+    def top(self, kind: str, time_range: str) -> list[dict]:
+        """Top `artists` o `tracks` del usuario (máx. 50 por rango)."""
+        return self._get(f"/me/top/{kind}", time_range=time_range, limit=50)["items"]
+
+    def saved_tracks(self, max_items: int = 200) -> list[dict]:
+        """Las canciones guardadas más recientes, ya desenvueltas de `track`."""
+        items: list[dict] = []
+        while len(items) < max_items:
+            page = self._get("/me/tracks", limit=50, offset=len(items))
+            items += [it["track"] for it in page["items"]]
+            if not page.get("next"):
+                break
+        return items[:max_items]
+
+    def recently_played(self) -> list[dict]:
+        return [it["track"] for it in self._get("/me/player/recently-played", limit=50)["items"]]
+
+    def create_playlist(self, name: str, description: str = "", public: bool = False) -> str:
+        r = self._request(
+            "POST",
+            "/me/playlists",
+            json={"name": name, "description": description, "public": public},
+        )
+        return r.json()["id"]
+
+    def replace_items(self, playlist_id: str, uris: list[str]) -> None:
+        """Reemplaza todo el contenido; más de 100 URIs se agregan en lotes."""
+        chunks = [
+            uris[i : i + MAX_ITEMS_PER_REQUEST] for i in range(0, len(uris), MAX_ITEMS_PER_REQUEST)
+        ] or [[]]
+        self._request("PUT", f"/playlists/{playlist_id}/items", json={"uris": chunks[0]})
+        for chunk in chunks[1:]:
+            self._request("POST", f"/playlists/{playlist_id}/items", json={"uris": chunk})
+
+    def update_details(self, playlist_id: str, **fields: object) -> None:
+        self._request("PUT", f"/playlists/{playlist_id}", json=fields)

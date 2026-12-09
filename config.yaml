@@ -1,0 +1,9 @@
+timezone: America/Mexico_City
+playlist_name: "Mi Ruta Diaria"
+playlist_id: "0PfIid083tSRzoXfWoE2z0"   # si es null, el bot la crea y loguea el ID para fijarlo aquí
+
+duration_min: 50
+tolerance_min: 3
+
+history:
+  max_per_artist: 2            # máx. canciones del mismo artista por playlist
