@@ -3,22 +3,22 @@
 import argparse
 import datetime as dt
 import logging
+import os
 import random
 from zoneinfo import ZoneInfo
 
-from ruta_diaria.builder import (
-    append_extras,
-    fill_duration,
-    interleave,
-    music_window,
-    podcast_cap,
-)
+from ruta_diaria.builder import append_extras, fill_mix, interleave, music_window, podcast_cap
+from ruta_diaria.clients.deezer import DeezerClient
+from ruta_diaria.clients.listenbrainz import ListenBrainzClient
 from ruta_diaria.clients.spotify import SpotifyClient
 from ruta_diaria.models import Candidate, Episode
-from ruta_diaria.scoring import cap_per_artist, score
-from ruta_diaria.settings import load_config, require_env
+from ruta_diaria.scoring import score
+from ruta_diaria.settings import STATE_DIR, load_config, require_env
+from ruta_diaria.sources.discovery import fetch_discovery
 from ruta_diaria.sources.podcasts import fetch_discovered, fetch_pinned, pick_episodes
+from ruta_diaria.sources.resolve import Resolver, load_cache, save_cache
 from ruta_diaria.sources.taste import fetch_taste
+from ruta_diaria.sources.themes import fetch_theme, pick_theme
 
 MIN = 60_000
 
@@ -56,8 +56,12 @@ def main() -> None:
 
     config = load_config()
     today = dt.datetime.now(ZoneInfo(config["timezone"])).date()
-    description = f"Ruta del {today.isoformat()}"
     rng = random.Random(today.isoformat())  # mismo día → misma playlist
+    themes = config.get("themes") or {}
+    theme = pick_theme(
+        list(themes), config.get("theme_rotation", "random"), config.get("theme_today"), today, rng
+    )
+    description = f"Ruta del {today.isoformat()}" + (f" · tema: {theme}" if theme else "")
     tolerance = config["tolerance_min"] * MIN
 
     spotify = SpotifyClient(
@@ -76,9 +80,26 @@ def main() -> None:
         sum(e.duration_ms for e in episodes), duration_min, duration_max, tolerance
     )
 
-    profile, safe = fetch_taste(spotify, exclude_playlist=config.get("playlist_id"))
-    cands = cap_per_artist(score(safe, "safe", profile, rng), config["history"]["max_per_artist"])
-    songs = fill_duration(cands, music_min, music_max)
+    taste = fetch_taste(spotify, exclude_playlist=config.get("playlist_id"))
+    mix = config["mix"]
+    pools = []
+    deezer = DeezerClient()
+    lb_token = os.environ.get("LISTENBRAINZ_TOKEN")
+    listenbrainz = ListenBrainzClient(lb_token) if lb_token else None
+    uri_cache_path, ids_cache_path = STATE_DIR / "uri_cache.json", STATE_DIR / "deezer_ids.json"
+    resolver = Resolver(spotify, load_cache(uri_cache_path))
+    artist_ids = load_cache(ids_cache_path)
+    if theme:
+        theme_tracks = fetch_theme(deezer, listenbrainz, resolver, artist_ids, themes[theme], rng)
+        pools.append((score(theme_tracks, "theme", taste.profile, rng), mix["theme"]))
+    disc_tracks, disc_affinity = fetch_discovery(deezer, resolver, artist_ids, taste, rng)
+    affinity = disc_affinity | taste.profile
+    pools.append((score(disc_tracks, "discovery", affinity, rng), mix["discovery"]))
+    save_cache(uri_cache_path, resolver.cache)
+    save_cache(ids_cache_path, artist_ids)
+    pools.append((score(taste.tracks, "safe", taste.profile, rng), mix["safe"]))
+    songs = fill_mix(pools, music_min, music_max, config["history"]["max_per_artist"])
+    rng.shuffle(songs)  # mezclar orígenes; spread_artists luego evita artistas seguidos
     playlist = interleave(songs, episodes, config["layout"]["songs_per_block"])
     with_extras = append_extras(playlist, pinned)
     if len(with_extras) - len(playlist) < len(pinned):

@@ -32,6 +32,11 @@ class SpotifyClient:
             auth=self._auth,
             data={"grant_type": "refresh_token", "refresh_token": self._refresh_token},
         )
+        if r.status_code == 400 and r.json().get("error") == "invalid_grant":
+            raise SystemExit(
+                "El refresh token de Spotify caducó o fue revocado (dura 180 días). "
+                "Re-autoriza con scripts/get_refresh_token.py y actualiza SPOTIFY_REFRESH_TOKEN."
+            )
         r.raise_for_status()
         body = r.json()
         self._access_token = body["access_token"]
@@ -99,6 +104,13 @@ class SpotifyClient:
 
     def saved_shows(self) -> list[dict]:
         return [it["show"] for it in self._get("/me/shows", limit=50)["items"]]
+
+    def search_tracks(self, query: str, limit: int = 3) -> list[dict]:
+        return [
+            t
+            for t in self._get("/search", q=query, type="track", limit=limit)["tracks"]["items"]
+            if t
+        ]
 
     def search_shows(self, query: str) -> list[dict]:
         r = self._get("/search", q=query, type="show", limit=10)  # 10 es el máximo

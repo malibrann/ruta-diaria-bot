@@ -101,3 +101,10 @@ def test_5xx_is_retried(client: SpotifyClient, no_sleep: list[float]) -> None:
     )
     assert client.saved_shows() == []
     assert no_sleep == [1]
+
+
+@respx.mock
+def test_invalid_grant_fails_with_clear_message(client: SpotifyClient) -> None:
+    respx.post(TOKEN_URL).respond(400, json={"error": "invalid_grant"})
+    with pytest.raises(SystemExit, match="get_refresh_token.py"):
+        client.saved_shows()

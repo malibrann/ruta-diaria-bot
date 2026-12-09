@@ -7,6 +7,11 @@ duration_max: 90               # nunca más; la música siempre >= podcasts desc
 podcast_min: 20                # podcasts descubiertos: al menos esto, hasta (max − 2·tol)/2
 tolerance_min: 3
 
+mix:                           # proporciones dentro del bloque de música
+  safe: 0.6                    # de mis gustos (completa lo que falte)
+  discovery: 0.25              # similares que no he escuchado
+  theme: 0.15                  # tema del día
+
 layout:
   songs_per_block: 4           # canciones entre episodios
 
@@ -24,6 +29,22 @@ podcasts:
     - biología
     - datos curiosos
   blocklist: [asmr, dormir, sleep, meditación, cotorrisa]   # palabras en el nombre del show
+
+themes:                        # tema = artistas semilla (Deezer) + tags opcionales (ListenBrainz)
+  corridos_tumbados:
+    tags: [corridos tumbados, regional mexicano]
+    seeds: [Junior H, Natanael Cano, Peso Pluma]
+  nu_metal:
+    tags: [nu metal, alternative metal]
+    seeds: [Deftones, Korn, System of a Down]
+  reggaeton_mexa:
+    tags: [reggaeton, mexican]
+    seeds: [Bellakath, Yeri Mua, El Bogueto]
+  rock_2000s:
+    tags: [rock, 2000s]
+    seeds: [The Killers, The Strokes, Arctic Monkeys]
+theme_rotation: random         # random | sequential
+theme_today: null              # forzar un tema
 
 history:
   max_per_artist: 2            # máx. canciones del mismo artista por playlist

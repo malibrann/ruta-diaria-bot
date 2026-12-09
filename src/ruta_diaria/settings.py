@@ -5,7 +5,9 @@ from pathlib import Path
 
 import yaml
 
-CONFIG_PATH = Path(__file__).resolve().parents[2] / "config.yaml"
+ROOT = Path(__file__).resolve().parents[2]
+CONFIG_PATH = ROOT / "config.yaml"
+STATE_DIR = ROOT / "state"
 
 
 def load_config(path: Path = CONFIG_PATH) -> dict:

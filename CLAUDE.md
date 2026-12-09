@@ -30,11 +30,24 @@ Bot personal que cada mañana arma una playlist en Spotify estilo radio: música
   - `GET /search?type=track`
 - Redirect URI para OAuth: `http://127.0.0.1:8888/callback` (Spotify no acepta `localhost`).
 - Scopes: `user-top-read user-read-recently-played user-library-read playlist-modify-private playlist-modify-public user-read-playback-position`.
+- **El refresh token caduca a los 180 días** (tier Personal). Si Spotify devuelve un refresh token nuevo al refrescar, guardarlo y avisar en el log que hay que actualizar el secret. Si el refresh falla con `invalid_grant`, el workflow debe fallar con un mensaje claro: "Re-autoriza con scripts/get_refresh_token.py y actualiza SPOTIFY_REFRESH_TOKEN". En el README, documentar la re-autorización cada ~6 meses.
 - Manejar `429` respetando `Retry-After`, con backoff exponencial y máximo 3 reintentos.
 
-## Last.fm (fuente de descubrimiento)
-- API key gratuita. Endpoints: `artist.getSimilar`, `artist.getTopTracks`, `tag.getTopTracks`, `tag.getTopArtists`, `track.getSimilar`.
-- Los resultados de Last.fm son nombres; se resuelven a URIs de Spotify con `search` (`track:"X" artist:"Y"`, limit 3) y se valida coincidencia normalizada de artista y título.
+## Fuentes de descubrimiento
+Last.fm queda descartado: desde el 1 de diciembre de 2026 sus API keys exigen suscripción Pro.
+
+**Deezer (principal, sin key ni cuenta):** API pública en `https://api.deezer.com`.
+- `GET /search/artist?q=` → ID de Deezer del artista (cachear nombre→ID).
+- `GET /artist/{id}/related` → artistas similares.
+- `GET /artist/{id}/top?limit=` → canciones top del artista (reemplaza al `top-tracks` que Spotify quitó).
+- `GET /artist/{id}/radio` → mezcla algorítmica basada en el artista, útil para temas.
+- Respetar el límite de ~50 requests por 5 s; throttle simple en el cliente.
+
+**ListenBrainz (opcional, para temas por tag):** cuenta gratuita y token de usuario (secret `LISTENBRAINZ_TOKEN`).
+- `GET /1/explore/lb-radio?prompt=tag:(rock, 2000s)&mode=easy|medium|hard` con header `Authorization: Token <token>`. Devuelve una playlist JSPF con título y artista por pista.
+- Si no hay token configurado, los temas funcionan solo con semillas vía Deezer.
+
+**Resolución a Spotify:** las fuentes externas devuelven nombres; se resuelven a URIs de Spotify con `search` (`track:"X" artist:"Y"`, limit 3) y se valida coincidencia normalizada de artista y título.
 - Cachear resoluciones nombre→URI en `state/uri_cache.json` para ahorrar llamadas.
 
 ## Estructura del repo
@@ -49,11 +62,13 @@ ruta-diaria-bot/
 │   ├── settings.py              # carga config.yaml + overrides por env vars
 │   ├── clients/
 │   │   ├── spotify.py           # auth (refresh token) + endpoints usados
-│   │   └── lastfm.py
+│   │   ├── deezer.py
+│   │   └── listenbrainz.py      # opcional
 │   ├── sources/
 │   │   ├── taste.py             # pool "seguras": top tracks, guardadas, recientes
-│   │   ├── discovery.py         # pool "descubrimiento": similares vía Last.fm
-│   │   ├── themes.py            # pool del tema del día: tags + semillas
+│   │   ├── discovery.py         # pool "descubrimiento": similares vía Deezer
+│   │   ├── themes.py            # pool del tema del día: semillas (Deezer) + tags (ListenBrainz)
+│   │   ├── resolve.py           # (artista, título) externo → Track de Spotify + IDs de Deezer, con caché
 │   │   └── podcasts.py          # episodios recientes no escuchados
 │   ├── scoring.py               # afinidad + penalización por repetición
 │   ├── builder.py               # llenado por duración + intercalado
@@ -63,7 +78,8 @@ ruta-diaria-bot/
 │   └── get_refresh_token.py     # se corre UNA vez en local para obtener el refresh token
 ├── state/
 │   ├── history.json             # lo que ya sonó (lo commitea el workflow)
-│   └── uri_cache.json
+│   ├── uri_cache.json
+│   └── deezer_ids.json          # caché nombre → ID de artista en Deezer
 ├── tests/
 └── .github/workflows/daily.yml
 ```
@@ -96,7 +112,7 @@ podcasts:
   queries: [noticias, ciencia, historia, biología, datos curiosos]   # descubrimiento por búsqueda
   blocklist: [asmr, dormir]    # palabras en el nombre del show que lo descartan
 
-themes:                        # tema = tags de Last.fm + artistas semilla
+themes:                        # tema = artistas semilla (Deezer) + tags opcionales (ListenBrainz)
   reggaeton_mexa:
     tags: [reggaeton, mexican]
     seeds: [Artista1, Artista2, Artista3]
@@ -120,12 +136,12 @@ history:
 1. **Perfil de gusto:** top artists (3 rangos de tiempo) + top tracks + guardadas → conjunto de artistas "afines" con peso (short_term pesa más).
 2. **Pools de candidatos:**
    - `safe`: top tracks, guardadas, recientes y el contenido de mis playlists propias reproducidas recientemente (las ajenas dan 404; se excluye la del bot).
-   - `discovery`: `artist.getSimilar` de mis top artists → `artist.getTopTracks` → resolver a URI → excluir canciones ya en mi biblioteca o en el historial.
-   - `theme`: `tag.getTopTracks` de cada tag + top tracks de las semillas y de sus similares → resolver a URI.
-3. **Scoring** (función pura): +afinidad si el artista está en mi perfil o es similar a uno de él (match de Last.fm); −penalización si sonó en los últimos `no_repeat_days`; descartar si excede `max_per_artist`. Aleatoriedad controlada con seed = fecha, para que un mismo día sea reproducible.
+   - `discovery`: mis top artists → Deezer `/artist/{id}/related` → `/artist/{id}/top` de cada similar → resolver a URI → excluir canciones ya en mi biblioteca o en el historial.
+   - `theme`: semillas → Deezer `/related` + `/top` (o `/radio`); si hay tags y token, sumar las pistas de LB Radio → resolver a URI.
+3. **Scoring** (función pura): +afinidad si el artista está en mi perfil o es similar a uno de él (según `/related` de Deezer); −penalización si sonó en los últimos `no_repeat_days`; descartar si excede `max_per_artist`. Aleatoriedad controlada con seed = fecha, para que un mismo día sea reproducible.
 4. **Podcasts:** dos tipos.
    - `pinned`: el episodio más reciente no `fully_played` y de menos de `max_age_days` se agrega al final, sin importar su duración ni contar en `duration_min` (ej. 50 min + CREATIVO).
-   - Descubiertos: `GET /search?type=show` con cada query, filtrar por idioma y `blocklist`, sortear con la seed del día, y del último episodio no escuchado de cada show (entre 3 min y `podcast_min` + tolerancia) llenar `podcast_min` greedy. Nunca se aceptan episodios que excedan el presupuesto.
+   - Descubiertos: `GET /search?type=show` con cada query, filtrar por idioma y `blocklist`, sortear con la seed del día, y tomar solo el último episodio no escuchado de cada show si dura entre 3 min y el tope (si no cabe, el show se salta: nada de noticias atrasadas). Llenar `podcast_min` greedy sin exceder el tope. Nunca se aceptan episodios que excedan el presupuesto.
 5. **Llenado de música:** con P = podcasts descubiertos, música ∈ [max(`duration_min` − P, P), +2·tol] y nunca más de `duration_max` − P; así el total queda en 50–90 min y nunca hay más podcast que música. Repartir por `mix` y llenar cada pool en forma greedy por score hasta el tiempo objetivo ± tolerancia.
 6. **Intercalado:** `songs_per_block` canciones → 1 episodio → … ; nunca dos episodios seguidos; nunca el mismo artista consecutivo.
 7. **Escritura:** `PUT /playlists/{id}/items` con todas las URIs (reemplaza). Actualizar la descripción con fecha y tema del día.
@@ -136,14 +152,14 @@ history:
 - Triggers: `schedule: - cron: "17 12 * * *"` (6:17 CDMX; el cron va en UTC) + `workflow_dispatch` con los inputs de arriba.
 - `permissions: contents: write`, para commitear `state/`.
 - Pasos: checkout → setup-python con cache de pip → install → `python -m ruta_diaria` → commit de `state/` si hubo cambios (autor `github-actions[bot]`). El commit diario además evita que GitHub desactive el cron por 60 días sin actividad.
-- Secrets: `SPOTIFY_CLIENT_ID`, `SPOTIFY_CLIENT_SECRET`, `SPOTIFY_REFRESH_TOKEN`, `LASTFM_API_KEY`.
+- Secrets: `SPOTIFY_CLIENT_ID`, `SPOTIFY_CLIENT_SECRET`, `SPOTIFY_REFRESH_TOKEN`, `LISTENBRAINZ_TOKEN` (opcional).
 - Nunca imprimir tokens en los logs.
 
 ## Fases
 1. **Auth + escritura:** `get_refresh_token.py`, cliente Spotify con refresh y crear/reemplazar una playlist con 3 URIs fijas.
 2. **Pool seguro + duración:** perfil de gusto, llenado por duración, `--dry-run`.
 3. **Podcasts + intercalado.**
-4. **Last.fm:** pool de descubrimiento, temas, caché de URIs.
+4. **Deezer + ListenBrainz:** pool de descubrimiento, temas, caché de URIs.
 5. **Historial + Actions:** anti-repetición, workflow con cron y commit de estado.
 6. **Overrides + pulido:** inputs de `workflow_dispatch`, README con diagrama, badge del workflow y capturas.
 

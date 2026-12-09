@@ -1,6 +1,27 @@
 """Llenado por duración e intercalado (puros)."""
 
 from ruta_diaria.models import Candidate, Episode
+from ruta_diaria.scoring import cap_per_artist
+
+
+def fill_mix(
+    pools: list[tuple[list[Candidate], float]], min_ms: int, max_ms: int, max_per_artist: int
+) -> list[Candidate]:
+    """Llena cada pool con su proporción de [min_ms, max_ms]; el último pool (el seguro,
+    el más grande) completa lo que falte. Tope por artista y sin repetir URI entre pools."""
+    chosen: list[Candidate] = []
+    for i, (cands, share) in enumerate(pools):
+        used_ms = sum(c.track.duration_ms for c in chosen)
+        if i == len(pools) - 1:
+            lo, hi = min_ms - used_ms, max_ms - used_ms
+        else:
+            lo, hi = int(min_ms * share), int(max_ms * share)
+        uris = {c.track.uri for c in chosen}
+        fresh = [c for c in cands if c.track.uri not in uris]
+        # cap_per_artist conserva el orden: lo ya elegido entra primero y cuenta para el tope.
+        allowed = cap_per_artist(chosen + fresh, max_per_artist)[len(chosen) :]
+        chosen += fill_duration(allowed, lo, hi)
+    return chosen
 
 
 def spread_artists(songs: list[Candidate]) -> list[Candidate]:

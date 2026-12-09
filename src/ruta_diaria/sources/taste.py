@@ -2,6 +2,7 @@
 
 import logging
 from collections import defaultdict
+from dataclasses import dataclass
 
 import httpx
 
@@ -59,10 +60,20 @@ def recent_playlist_ids(recent: list[dict], exclude: str | None) -> list[str]:
     return ids
 
 
-def fetch_taste(
-    spotify: SpotifyClient, exclude_playlist: str | None = None
-) -> tuple[dict[str, float], list[Track]]:
-    """Devuelve (perfil, pool seguro). `exclude_playlist`: la del bot, para no alimentarse de sí."""
+@dataclass(frozen=True)
+class Taste:
+    profile: dict[str, float]  # artist_id → afinidad [0, 1]
+    tracks: list[Track]  # pool seguro
+    names: dict[str, str]  # artist_id → nombre (las fuentes externas usan nombres)
+
+    def top_artists(self, n: int) -> list[tuple[str, float]]:
+        """(nombre, afinidad) de los n artistas más afines."""
+        ranked = sorted(self.profile.items(), key=lambda kv: kv[1], reverse=True)[:n]
+        return [(self.names[aid], w) for aid, w in ranked]
+
+
+def fetch_taste(spotify: SpotifyClient, exclude_playlist: str | None = None) -> Taste:
+    """`exclude_playlist`: la del bot, para no alimentarse de sí misma."""
     top_artists = {r: spotify.top("artists", r) for r in RANGE_WEIGHTS}
     recent = spotify.recently_played()
     raw = [t for r in RANGE_WEIGHTS for t in spotify.top("tracks", r)]
@@ -75,4 +86,6 @@ def fetch_taste(
                 raise
             log.info("Playlist %s no es tuya; Spotify no da su contenido.", pid)
     tracks = dedupe([t for t in map(parse_track, raw) if t])
-    return build_profile(top_artists, tracks), tracks
+    names = {t.artist_id: t.artist for t in tracks}
+    names |= {a["id"]: a["name"] for artists in top_artists.values() for a in artists}
+    return Taste(build_profile(top_artists, tracks), tracks, names)
