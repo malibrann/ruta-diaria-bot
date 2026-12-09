@@ -11,6 +11,10 @@ from ruta_diaria.builder import append_extras, fill_mix, interleave, music_windo
 from ruta_diaria.clients.deezer import DeezerClient
 from ruta_diaria.clients.listenbrainz import ListenBrainzClient
 from ruta_diaria.clients.spotify import SpotifyClient
+from ruta_diaria.history import load as load_history
+from ruta_diaria.history import recent_uris
+from ruta_diaria.history import record as record_history
+from ruta_diaria.history import save as save_history
 from ruta_diaria.models import Candidate, Episode
 from ruta_diaria.scoring import score
 from ruta_diaria.settings import STATE_DIR, load_config, require_env
@@ -56,10 +60,22 @@ def main() -> None:
 
     config = load_config()
     today = dt.datetime.now(ZoneInfo(config["timezone"])).date()
-    rng = random.Random(today.isoformat())  # mismo día → misma playlist
+
+    def rng(stage: str) -> random.Random:
+        # Mismo día → misma playlist. Un generador por etapa para que la variación de una
+        # fuente (p. ej. /radio de Deezer cambia en cada llamada) no arrastre a las demás.
+        return random.Random(f"{today.isoformat()}:{stage}")
+
+    history_path = STATE_DIR / "history.json"
+    history = load_history(history_path)
+    recent = recent_uris(history, today, config["history"]["no_repeat_days"])
     themes = config.get("themes") or {}
     theme = pick_theme(
-        list(themes), config.get("theme_rotation", "random"), config.get("theme_today"), today, rng
+        list(themes),
+        config.get("theme_rotation", "random"),
+        config.get("theme_today"),
+        today,
+        rng("theme_pick"),
     )
     description = f"Ruta del {today.isoformat()}" + (f" · tema: {theme}" if theme else "")
     tolerance = config["tolerance_min"] * MIN
@@ -74,7 +90,9 @@ def main() -> None:
     pinned = fetch_pinned(spotify, pods.get("pinned") or [], today, pods["max_age_days"])
     cap = podcast_cap(duration_max, tolerance)
     episodes = pick_episodes(
-        fetch_discovered(spotify, pods, today, cap, rng), config["podcast_min"] * MIN, cap
+        fetch_discovered(spotify, pods, today, cap, rng("podcasts")),
+        config["podcast_min"] * MIN,
+        cap,
     )
     music_min, music_max = music_window(
         sum(e.duration_ms for e in episodes), duration_min, duration_max, tolerance
@@ -90,16 +108,23 @@ def main() -> None:
     resolver = Resolver(spotify, load_cache(uri_cache_path))
     artist_ids = load_cache(ids_cache_path)
     if theme:
-        theme_tracks = fetch_theme(deezer, listenbrainz, resolver, artist_ids, themes[theme], rng)
-        pools.append((score(theme_tracks, "theme", taste.profile, rng), mix["theme"]))
-    disc_tracks, disc_affinity = fetch_discovery(deezer, resolver, artist_ids, taste, rng)
+        theme_tracks = fetch_theme(
+            deezer, listenbrainz, resolver, artist_ids, themes[theme], rng("theme")
+        )
+        theme_cands = score(theme_tracks, "theme", taste.profile, rng("theme_score"), recent)
+        pools.append((theme_cands, mix["theme"]))
+    disc_tracks, disc_affinity = fetch_discovery(
+        deezer, resolver, artist_ids, taste, rng("discovery"), exclude_uris=recent
+    )
     affinity = disc_affinity | taste.profile
-    pools.append((score(disc_tracks, "discovery", affinity, rng), mix["discovery"]))
+    disc_cands = score(disc_tracks, "discovery", affinity, rng("discovery_score"), recent)
+    pools.append((disc_cands, mix["discovery"]))
     save_cache(uri_cache_path, resolver.cache)
     save_cache(ids_cache_path, artist_ids)
-    pools.append((score(taste.tracks, "safe", taste.profile, rng), mix["safe"]))
+    safe_cands = score(taste.tracks, "safe", taste.profile, rng("safe_score"), recent)
+    pools.append((safe_cands, mix["safe"]))
     songs = fill_mix(pools, music_min, music_max, config["history"]["max_per_artist"])
-    rng.shuffle(songs)  # mezclar orígenes; spread_artists luego evita artistas seguidos
+    rng("order").shuffle(songs)  # mezclar orígenes; spread_artists luego evita artistas seguidos
     playlist = interleave(songs, episodes, config["layout"]["songs_per_block"])
     with_extras = append_extras(playlist, pinned)
     if len(with_extras) - len(playlist) < len(pinned):
@@ -116,7 +141,9 @@ def main() -> None:
         print(f"Playlist creada: {playlist_id} — fíjala en config.yaml como playlist_id")
     else:
         spotify.update_details(playlist_id, description=description)
-    spotify.replace_items(playlist_id, [uri(it) for it in playlist])
+    uris = [uri(it) for it in playlist]
+    spotify.replace_items(playlist_id, uris)
+    save_history(history_path, record_history(history, today, uris))
     print_playlist(f"{config['playlist_name']} — {description}", playlist)
 
 

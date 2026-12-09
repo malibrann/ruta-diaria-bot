@@ -47,4 +47,5 @@ theme_rotation: random         # random | sequential
 theme_today: null              # forzar un tema
 
 history:
+  no_repeat_days: 7            # no repetir canción en N días
   max_per_artist: 2            # máx. canciones del mismo artista por playlist

@@ -19,11 +19,13 @@ def fetch_discovery(
     artist_ids: dict[str, int | None],
     taste: Taste,
     rng: random.Random,
+    exclude_uris: set[str] = frozenset(),
 ) -> tuple[list[Track], dict[str, float]]:
     """Devuelve (tracks, afinidad por artist_id). Deezer no da un "match" numérico:
-    la afinidad es la de la semilla, decreciente según el orden en /related."""
+    la afinidad es la de la semilla, decreciente según el orden en /related.
+    Excluye canciones de mi biblioteca y `exclude_uris` (historial reciente)."""
     known_artists = {normalize(n) for n in taste.names.values()}
-    known_uris = {t.uri for t in taste.tracks}
+    known_uris = {t.uri for t in taste.tracks} | exclude_uris
     seeds = taste.top_artists(SEED_POOL)
     seeds = rng.sample(seeds, min(SEEDS_PER_DAY, len(seeds)))
 
