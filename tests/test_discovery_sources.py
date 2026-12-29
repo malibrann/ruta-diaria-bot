@@ -209,6 +209,27 @@ def test_genre_index_caches_by_name_skips_failures_and_respects_budget() -> None
 
 
 @respx.mock
+@pytest.mark.parametrize(
+    "reply",
+    [
+        httpx.Response(200, content=b""),
+        httpx.Response(200, text="<html>"),
+        httpx.ConnectTimeout("t"),
+    ],
+)
+def test_lb_flaky_responses_raise_lb_error(reply: object) -> None:
+    respx.get(f"{LB}/metadata/lookup/").mock(side_effect=[reply])
+    with pytest.raises(ListenBrainzError):
+        ListenBrainzClient("tok").artist_genres("A", "B")
+
+
+@respx.mock
+def test_lb_lookup_not_found_is_empty() -> None:
+    respx.get(f"{LB}/metadata/lookup/").respond(json={})
+    assert ListenBrainzClient("tok").artist_genres("Nadie", "Nada") == []
+
+
+@respx.mock
 def test_lb_errors_never_leak_token() -> None:
     respx.get(f"{LB}/explore/lb-radio").respond(401, json={"error": "auth"})
     with pytest.raises(ListenBrainzError) as exc:

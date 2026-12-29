@@ -25,26 +25,41 @@ class ListenBrainzClient:
         self._http = http or httpx.Client(timeout=60)  # LB Radio genera la playlist al vuelo
         self._last_call = 0.0
 
-    def _get(self, path: str, **params: object) -> httpx.Response:
+    def _get_json(self, path: str, allow_400: bool = False, **params: object) -> dict | None:
+        """Cuerpo JSON de la respuesta; None si es 400 y `allow_400`. Cualquier otra falla
+        (red, HTTP, cuerpo vacío o no JSON: pasa de vez en cuando) → ListenBrainzError.
+        Los mensajes nunca llevan headers: ahí va el token."""
         wait = self._last_call + MIN_INTERVAL_S - time.monotonic()
         if wait > 0:
             time.sleep(wait)
         self._last_call = time.monotonic()
-        return self._http.get(f"{API}{path}", params=params, headers=self._headers)
+        try:
+            r = self._http.get(f"{API}{path}", params=params, headers=self._headers)
+        except httpx.HTTPError as e:
+            raise ListenBrainzError(f"{path}: {type(e).__name__}") from None
+        if r.status_code == 400 and allow_400:
+            return None
+        if r.is_error:
+            raise ListenBrainzError(f"{path}: HTTP {r.status_code}") from None
+        try:
+            body = r.json()
+        except ValueError:
+            raise ListenBrainzError(f"{path}: respuesta vacía o no JSON") from None
+        if not isinstance(body, dict):
+            raise ListenBrainzError(f"{path}: respuesta inesperada")
+        return body
 
     def artist_genres(self, artist: str, title: str) -> list[str]:
         """Géneros principales del artista, ubicado por una de sus canciones.
         [] si LB no la encuentra o el artista no tiene géneros etiquetados."""
-        r = self._get(
+        body = self._get_json(
             "/metadata/lookup/",
             artist_name=artist,
             recording_name=title,
             metadata="true",
             inc="artist tag",
         )
-        if r.is_error:
-            raise ListenBrainzError(f"metadata/lookup: HTTP {r.status_code}") from None
-        meta = (r.json() or {}).get("metadata") or {}
+        meta = (body or {}).get("metadata") or {}  # {} = no la encontró
         credited = (meta.get("artist") or {}).get("artists") or []
         # Solo los tags del artista pedido (la canción puede ser colaboración); si el
         # crédito es de un solo artista, es él aunque difiera un acento.
@@ -72,14 +87,12 @@ class ListenBrainzClient:
         return pairs
 
     def _radio(self, prompt: str, mode: str, empty_ok: bool) -> list[tuple[str, str]]:
-        r = self._get("/explore/lb-radio", prompt=prompt, mode=mode)
-        if r.status_code == 400 and empty_ok:  # "Playlist does not have at least 1 recordings"
+        # 400 = "Playlist does not have at least 1 recordings"
+        body = self._get_json("/explore/lb-radio", allow_400=empty_ok, prompt=prompt, mode=mode)
+        if body is None:
             return []
-        if r.is_error:
-            # Sin headers en el mensaje: llevan el token.
-            raise ListenBrainzError(f"lb-radio: HTTP {r.status_code}") from None
         # Formato verificado en vivo (dic 2026): payload.jspf.playlist.track[] con creator/title.
-        playlist = r.json().get("payload", {}).get("jspf", {}).get("playlist", {})
+        playlist = body.get("payload", {}).get("jspf", {}).get("playlist", {})
         return [
             (t["creator"], t["title"])
             for t in playlist.get("track", [])

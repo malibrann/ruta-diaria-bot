@@ -131,6 +131,7 @@ def main() -> None:
     index = GenreIndex(listenbrainz, load_cache(tags_cache_path))
     # Familia de cada canción mía: un bloque solo lleva canciones de su familia.
     families = {t.uri: index.family(t.artist, t.name) for t in taste.tracks}
+    save_cache(tags_cache_path, index.cache)  # ya, por si algo falla después: son minutos de LB
     if not any(families.values()):
         logging.warning("Sin géneros de mis artistas (¿falta LISTENBRAINZ_TOKEN?).")
 
