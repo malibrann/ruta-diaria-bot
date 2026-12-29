@@ -31,6 +31,16 @@ def fmt_ms(ms: int) -> str:
     return f"{ms // 60000}:{ms // 1000 % 60:02d}"
 
 
+def target_date(now: dt.datetime, scheduled: bool) -> dt.date:
+    """Día para el que se arma la playlist.
+
+    El cron corre de noche (GitHub lo retrasa horas): de mediodía en adelante arma la de
+    mañana; si el retraso lo empuja a la madrugada, sigue siendo la de ese día.
+    Las corridas manuales ("solo por hoy") siempre son para hoy.
+    """
+    return (now + dt.timedelta(hours=12)).date() if scheduled else now.date()
+
+
 def print_playlist(title: str, items: list[Candidate | Episode]) -> None:
     print(title)
     for i, it in enumerate(items, 1):
@@ -59,7 +69,8 @@ def main() -> None:
     logging.getLogger("httpx").setLevel(logging.WARNING)
 
     config = load_config()
-    today = dt.datetime.now(ZoneInfo(config["timezone"])).date()
+    now = dt.datetime.now(ZoneInfo(config["timezone"]))
+    today = target_date(now, scheduled=os.environ.get("GITHUB_EVENT_NAME") == "schedule")
 
     def rng(stage: str) -> random.Random:
         # Mismo día → misma playlist. Un generador por etapa para que la variación de una

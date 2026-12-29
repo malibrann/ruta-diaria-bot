@@ -2,7 +2,9 @@ name: Ruta diaria
 
 on:
   schedule:
-    - cron: "17 12 * * *" # 6:17 en CDMX (el cron va en UTC)
+    # 22:17 en CDMX (UTC-6, sin horario de verano): arma la playlist de mañana. GitHub
+    # retrasa el cron horas, así que de noche igual queda lista antes de la mañana.
+    - cron: "17 4 * * *"
   workflow_dispatch:
 
 permissions:

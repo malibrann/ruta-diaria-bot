@@ -149,7 +149,7 @@ history:
 9. **`--dry-run`:** imprime la playlist (orden, duración, origen de cada item) sin escribir en Spotify ni en el historial.
 
 ## GitHub Actions (`.github/workflows/daily.yml`)
-- Triggers: `schedule: - cron: "17 12 * * *"` (6:17 CDMX; el cron va en UTC) + `workflow_dispatch` con los inputs de arriba.
+- Triggers: `schedule: - cron: "17 4 * * *"` (22:17 CDMX, arma la playlist del día siguiente; GitHub retrasa el cron horas, así que de noche queda lista igual) + `workflow_dispatch` con los inputs de arriba.
 - `permissions: contents: write`, para commitear `state/`.
 - Pasos: checkout → setup-python con cache de pip → install → `python -m ruta_diaria` → commit de `state/` si hubo cambios (autor `github-actions[bot]`). El commit diario además evita que GitHub desactive el cron por 60 días sin actividad.
 - Secrets: `SPOTIFY_CLIENT_ID`, `SPOTIFY_CLIENT_SECRET`, `SPOTIFY_REFRESH_TOKEN`, `LISTENBRAINZ_TOKEN` (opcional).
