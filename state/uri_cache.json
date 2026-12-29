@@ -1,5 +1,19 @@
 {
  "3 doors down|feet in the water": null,
+ "311|hostile apostle": {
+  "artist": "311",
+  "artist_id": "41Q0HrwWBtuUkJc7C1Rp6K",
+  "duration_ms": 222960,
+  "name": "Hostile Apostle",
+  "uri": "spotify:track:2KAfir4rYPp52o9NzAbjZZ"
+ },
+ "50 cent|in da club": {
+  "artist": "50 Cent",
+  "artist_id": "3q7HBObVc0L8jNeTe5Gofh",
+  "duration_ms": 193466,
+  "name": "In Da Club",
+  "uri": "spotify:track:7iL6o9tox1zgHpKUfh9vuC"
+ },
  "a ap mob|crazy brazy": {
   "artist": "A$AP Mob",
   "artist_id": "7yO4IdJjCEPz7YgZMe25iS",
@@ -28,6 +42,13 @@
   "name": "Pet",
   "uri": "spotify:track:27msmgcdSRniJHfocEf6EH"
  },
+ "aaliyah|all i need": {
+  "artist": "Aaliyah",
+  "artist_id": "0urTpYCsixqZwgNTkPJOJ4",
+  "duration_ms": 188200,
+  "name": "All I Need",
+  "uri": "spotify:track:283qyL7wlswrxPowtzJRQK"
+ },
  "abhijeet alka yagnik|waada raha sanam": null,
  "aitana|quieres": {
   "artist": "Aitana",
@@ -35,6 +56,13 @@
   "duration_ms": 213666,
   "name": "Quieres",
   "uri": "spotify:track:4iGnpp1h0i33lpoP42Y8Jt"
+ },
+ "alacranes musical|por tu amor": {
+  "artist": "Alacranes Musical",
+  "artist_id": "2aZtzjAzD8fq3OhZ9egqda",
+  "duration_ms": 199853,
+  "name": "Por Tu Amor - Duranguense",
+  "uri": "spotify:track:1TUfMT5uRUwKnfaHE1120N"
  },
  "alex favela|elovrga": {
   "artist": "Alex Favela",
@@ -71,12 +99,54 @@
   "name": "Do I Wanna Know?",
   "uri": "spotify:track:5FVd6KXrgO9B3JPmC8OPst"
  },
+ "arctic monkeys|i wanna be yours": {
+  "artist": "Arctic Monkeys",
+  "artist_id": "7Ln80lUS6He07XvHI8qqHH",
+  "duration_ms": 183956,
+  "name": "I Wanna Be Yours",
+  "uri": "spotify:track:5XeFesFbtLpXzIVDNQP22n"
+ },
+ "arctic monkeys|r u mine": {
+  "artist": "Arctic Monkeys",
+  "artist_id": "7Ln80lUS6He07XvHI8qqHH",
+  "duration_ms": 201726,
+  "name": "R U Mine?",
+  "uri": "spotify:track:2AT8iROs4FQueDv2c8q2KE"
+ },
+ "aria vega|chevere": {
+  "artist": "ARIA VEGA",
+  "artist_id": "3e9aKKEgSOjIQS9gv2Nr1X",
+  "duration_ms": 219989,
+  "name": "CHÉVERE (premium_remix)",
+  "uri": "spotify:track:3CBEVPwR3kUXDoTx1lqFUQ"
+ },
  "armenta|yo no te olvido": {
   "artist": "Armenta",
   "artist_id": "4TdMGChhzBYNXhADaEGUZX",
   "duration_ms": 200707,
   "name": "YO NO TE OLVIDO",
   "uri": "spotify:track:641M1deHD4Y0X74pt8csik"
+ },
+ "atif aslam|meri kahani": {
+  "artist": "Atif Aslam",
+  "artist_id": "2oSONSC9zQ4UonDKnLqksx",
+  "duration_ms": 192920,
+  "name": "Meri Kahani",
+  "uri": "spotify:track:0ShD5dxdAfDHx01sm20ybX"
+ },
+ "bacao rhythm steel band|pimp": {
+  "artist": "Bacao Rhythm & Steel Band",
+  "artist_id": "0sjhSgEkyVa8QRmkkuckJ0",
+  "duration_ms": 194972,
+  "name": "PIMP",
+  "uri": "spotify:track:5aJI7OzC1n3XKVLgYAxgwj"
+ },
+ "bad bunny|nuevayol": {
+  "artist": "Bad Bunny",
+  "artist_id": "4q3ewBCX7sLwd24euuV69X",
+  "duration_ms": 183685,
+  "name": "NUEVAYoL",
+  "uri": "spotify:track:5TFD2bmFKGhoCRbX61nXY5"
  },
  "bad bunny|una vez": {
   "artist": "Bad Bunny",
@@ -100,6 +170,8 @@
   "name": "Ptazeta: Bzrp Music Sessions, Vol. 45/66",
   "uri": "spotify:track:4axxCbc4tWlpqHP5UbJMc3"
  },
+ "bobby vinton|blueberry hill": null,
+ "brett|kung fu fighting": null,
  "calle 24|apaga el cel": {
   "artist": "Calle 24",
   "artist_id": "6dLuQ5qXxIuWc5urxfIiZR",
@@ -135,6 +207,21 @@
   "name": "Ese Vato No Te Queda",
   "uri": "spotify:track:4Ndjd6DhKIC5IPoBIrMQuX"
  },
+ "carin leon|ruca": {
+  "artist": "Carín León",
+  "artist_id": "66ihevNkSYNzRAl44dx6jJ",
+  "duration_ms": 181451,
+  "name": "Ruca",
+  "uri": "spotify:track:73Iis0jeK8GvqybSakXRHd"
+ },
+ "carl douglas|kung fu fighting": null,
+ "carlos vives|te dedico": {
+  "artist": "Carlos Vives",
+  "artist_id": "4vhNDa5ycK0ST968ek7kRr",
+  "duration_ms": 225492,
+  "name": "Te Dedico",
+  "uri": "spotify:track:1ZcdZQO5gzipPkjCxJ0uq6"
+ },
  "cesxr|buzon de voz": {
   "artist": "Cesxr",
   "artist_id": "2PKTRyY2Yq3W1SwqCDN0KB",
@@ -149,6 +236,13 @@
   "duration_ms": 168979,
   "name": "OJITOS MENTIROSOS",
   "uri": "spotify:track:1MPs1qa830QkHuyAOnaRqe"
+ },
+ "christian nodal|adios amor": {
+  "artist": "Christian Nodal",
+  "artist_id": "0XwVARXT135rw8lyw1EeWP",
+  "duration_ms": 199320,
+  "name": "Adiós Amor",
+  "uri": "spotify:track:63bmZnBN1CiJ9sA4qTEe8y"
  },
  "coldplay|god put a smile upon your face": {
   "artist": "Coldplay",
@@ -220,6 +314,13 @@
   "name": "Dynasties and Dystopia - from the series Arcane League of Legends",
   "uri": "spotify:track:0aJNOA7ycPQJKADfmGqzz7"
  },
+ "digital underground|the humpty dance": {
+  "artist": "Digital Underground",
+  "artist_id": "7jocoSCuCtpCxCI6IbP8ye",
+  "duration_ms": 391693,
+  "name": "The Humpty Dance",
+  "uri": "spotify:track:0YEC3pNS0uIKvZb5u4lgsu"
+ },
  "don patricio|22 23": {
   "artist": "Don Patricio",
   "artist_id": "6vPXtLmNd3mW0dd1Rb9eQ9",
@@ -235,12 +336,40 @@
   "uri": "spotify:track:6uW0PIRcyZLvkoonm763xD"
  },
  "drake lil wayne|stunt hard": null,
+ "el bogueto|can am": {
+  "artist": "El Bogueto",
+  "artist_id": "3S9Hg7sRKhmtWunFZ2yAYP",
+  "duration_ms": 164307,
+  "name": "Can Am",
+  "uri": "spotify:track:0B8fHvO6GbvXGHez1ZX3eO"
+ },
+ "el bogueto|g low kitty": {
+  "artist": "El Bogueto",
+  "artist_id": "3S9Hg7sRKhmtWunFZ2yAYP",
+  "duration_ms": 214897,
+  "name": "G Low Kitty",
+  "uri": "spotify:track:7z6DZLcw8FFKR0j16gich8"
+ },
+ "el bogueto|la trinidad": {
+  "artist": "El Bogueto",
+  "artist_id": "3S9Hg7sRKhmtWunFZ2yAYP",
+  "duration_ms": 187200,
+  "name": "La Trinidad",
+  "uri": "spotify:track:43SEzRHiv6GvPg9zOyVrX6"
+ },
  "el padrinito toys|tal vez fui yo": {
   "artist": "El Padrinito Toys",
   "artist_id": "04mzq9GH08zOBRdV2gzmXm",
   "duration_ms": 150365,
   "name": "Tal Vez Fui Yo",
   "uri": "spotify:track:587pEvJ7iJhNtcCf5YKEgE"
+ },
+ "eminem|lose yourself": {
+  "artist": "Eminem",
+  "artist_id": "7dGJo4pcD2V6oG8kP0tJRR",
+  "duration_ms": 322226,
+  "name": "Lose Yourself",
+  "uri": "spotify:track:1v7L65Lzy0j0vdpRjJewt1"
  },
  "esau ortiz|triple lavada": {
   "artist": "Esau Ortiz",
@@ -278,12 +407,33 @@
   "name": "Me Prendes",
   "uri": "spotify:track:2ZrZyoZJub4kQyIXmxl47l"
  },
+ "feid|que vuelta vox": {
+  "artist": "Feid",
+  "artist_id": "2LRoIwlKmHjgvigdNGBHNo",
+  "duration_ms": 169266,
+  "name": "Que vuelta vox",
+  "uri": "spotify:track:50QNXm5mb1sUNhI4iTSzl9"
+ },
+ "flo rida|right round": {
+  "artist": "Flo Rida",
+  "artist_id": "0jnsk9HBra6NMjO2oANoPY",
+  "duration_ms": 204640,
+  "name": "Right Round",
+  "uri": "spotify:track:7EH2enDP1q3upRqctbOz3n"
+ },
  "foyone|rapsincorte l": {
   "artist": "Foyone",
   "artist_id": "1F2erLLqRHbaFvEYHeVIHJ",
   "duration_ms": 508657,
   "name": "#RapSinCorte L",
   "uri": "spotify:track:1POeUrfkWVRPjaUbf5fgca"
+ },
+ "fuerza regida|bebe dame": {
+  "artist": "Fuerza Regida",
+  "artist_id": "0ys2OFYzWYB5hRDLCsBqxt",
+  "duration_ms": 271861,
+  "name": "Bebe Dame",
+  "uri": "spotify:track:0mzsLrUNazBaRfYZfjmpSV"
  },
  "fuerza regida|chavalitas": {
   "artist": "Fuerza Regida",
@@ -341,6 +491,34 @@
   "name": "PRESIDENTE",
   "uri": "spotify:track:4OLT65TRsOx3Iv1TlCcQVb"
  },
+ "gerard joling|maak me gek": {
+  "artist": "Gerard Joling",
+  "artist_id": "5V2zReaoPvB7EsZ4160uLG",
+  "duration_ms": 182000,
+  "name": "Maak Me Gek",
+  "uri": "spotify:track:0Gwze7wRMvgXGSUDzc02HE"
+ },
+ "gorillaz|feel good inc": {
+  "artist": "Gorillaz",
+  "artist_id": "3AA28KZvwAUcZuOKwyblJQ",
+  "duration_ms": 222640,
+  "name": "Feel Good Inc.",
+  "uri": "spotify:track:57pAxGQGYlN7QWbmw1Wq5G"
+ },
+ "grupo firme|ya superame": {
+  "artist": "Grupo Firme",
+  "artist_id": "1dKdetem2xEmjgvyymzytS",
+  "duration_ms": 189050,
+  "name": "Ya Supérame - En Vivo",
+  "uri": "spotify:track:230KSxk14541umr44W2vCM"
+ },
+ "grupo frontera|un x100to": {
+  "artist": "Grupo Frontera",
+  "artist_id": "6XkjpgcEsYab502Vr1bBeW",
+  "duration_ms": 194563,
+  "name": "un x100to",
+  "uri": "spotify:track:6pD0ufEQq0xdHSsRbg9LBK"
+ },
  "grupo marca registrada|di que si": {
   "artist": "Grupo Marca Registrada",
   "artist_id": "1gW6pz5n1aK249L0GvfQCC",
@@ -361,6 +539,13 @@
   "duration_ms": 154688,
   "name": "El Rescate",
   "uri": "spotify:track:147A9xW2QqtbFGCj00ZR8I"
+ },
+ "herencia de grandes|ya borracho": {
+  "artist": "Herencia De Grandes",
+  "artist_id": "0ocHleb3SllGNQQcDH35Xz",
+  "duration_ms": 158074,
+  "name": "Ya Borracho",
+  "uri": "spotify:track:4NyUIohBa3CEMGcXURYSOh"
  },
  "herencia de patrones|distinta movida": {
   "artist": "Herencia de Patrones",
@@ -383,6 +568,13 @@
   "name": "Ya No Me Preocupo",
   "uri": "spotify:track:0rfNRGojD9WukEeeL54Hct"
  },
+ "inhaler|we have to move on": {
+  "artist": "Inhaler",
+  "artist_id": "6lyMYewq2SuTFIXgiv7OxH",
+  "duration_ms": 252546,
+  "name": "We Have To Move On",
+  "uri": "spotify:track:7LZlKjgyS1IG6BniUx9MOX"
+ },
  "j cole|m y l i f e": {
   "artist": "J. Cole",
   "artist_id": "6l3HvQ5sa6mXTsMTB19rO5",
@@ -397,6 +589,13 @@
   "name": "No Role Modelz",
   "uri": "spotify:track:68Dni7IE4VyPkTOH9mRWHr"
  },
+ "jaso beat|si se deja": {
+  "artist": "Jaso Beat",
+  "artist_id": "4q5QUHNoeTR62HZPEoHvov",
+  "duration_ms": 171089,
+  "name": "Si se deja - REMIX",
+  "uri": "spotify:track:2jOBFmibKJDGXHQAs50Jgv"
+ },
  "jhayco|no me conoce": {
   "artist": "JHAYCO",
   "artist_id": "6nVcHLIgY5pE2YCl8ubca1",
@@ -410,6 +609,20 @@
   "duration_ms": 207804,
   "name": "ONTAS BB",
   "uri": "spotify:track:3IHSOgqSplOCtN2NiGlp0q"
+ },
+ "joe bataan|mambo de bataan": {
+  "artist": "Joe Bataan",
+  "artist_id": "7ME0heqob2B32S9ofWhOyU",
+  "duration_ms": 288318,
+  "name": "Mambo de Bataan - Remastered 2024",
+  "uri": "spotify:track:4GdCGyKHRmNMN6fxhZkNlr"
+ },
+ "johnny colon|merecumbe": {
+  "artist": "Johnny Colon",
+  "artist_id": "4IQvRKcRuA2mzB6lc2E5Pm",
+  "duration_ms": 381172,
+  "name": "Merecumbe",
+  "uri": "spotify:track:23MB2MkXV9IFn4S2rJPDWw"
  },
  "jorsshh|taco el flaco": {
   "artist": "Jorsshh",
@@ -474,12 +687,40 @@
   "name": "PIÉNSALO",
   "uri": "spotify:track:4ZOkfHC38nxSeSqzGE5HFr"
  },
+ "kacey musgraves|weekend in texas": {
+  "artist": "Kacey Musgraves",
+  "artist_id": "70kkdajctXSbqSMJbQO424",
+  "duration_ms": 173382,
+  "name": "Weekend In Texas",
+  "uri": "spotify:track:7LBCgoUHyu8ITKLzalD0Ea"
+ },
  "kaiser chiefs|never miss a beat": {
   "artist": "Kaiser Chiefs",
   "artist_id": "0LbLWjaweRbO4FDKYlbfNt",
   "duration_ms": 186946,
   "name": "Never Miss A Beat",
   "uri": "spotify:track:0bXhjlgUddDlJzHOeVM4Tq"
+ },
+ "karol g|ahi": {
+  "artist": "KAROL G",
+  "artist_id": "790FomKkXshlbRYZFtlgla",
+  "duration_ms": 176568,
+  "name": "Ahí",
+  "uri": "spotify:track:6DoUDG1GJrJf6eGQLUBBnm"
+ },
+ "kartiel|si te vas": {
+  "artist": "Noriega",
+  "artist_id": "3P4VNQLuN1qQQnL8rMaIkL",
+  "duration_ms": 213577,
+  "name": "Si Te Vas (feat. Kartiel)",
+  "uri": "spotify:track:2idYorcqrno522ANO7mDhY"
+ },
+ "kendrick lamar|luther": {
+  "artist": "Kendrick Lamar",
+  "artist_id": "2YZyLoL8N0Wb9xBt1NhZWg",
+  "duration_ms": 177598,
+  "name": "luther (with sza)",
+  "uri": "spotify:track:45J4avUb9Ni0bnETYaYFVJ"
  },
  "kid cudi|day n nite": {
   "artist": "Kid Cudi",
@@ -494,6 +735,13 @@
   "duration_ms": 373626,
   "name": "Pursuit Of Happiness - Extended Steve Aoki Remix",
   "uri": "spotify:track:5PX4uS1LqlWEPL69phPVQQ"
+ },
+ "kiefer|between days": {
+  "artist": "Kiefer",
+  "artist_id": "5lDtfHPqWN6MG9tFywnW8J",
+  "duration_ms": 154216,
+  "name": "Between Days",
+  "uri": "spotify:track:59XUNESVcQFbJMQzlyGeZm"
  },
  "kings of leon|closer": {
   "artist": "Kings of Leon",
@@ -525,6 +773,20 @@
  },
  "koяn|got the life": null,
  "koяn|word up": null,
+ "la obsesion|sinomelloranvivo": {
+  "artist": "La Obsesion",
+  "artist_id": "16xTQXyj7LORVb9kupiE1y",
+  "duration_ms": 152459,
+  "name": "SiNoMeLloranVivo",
+  "uri": "spotify:track:28L5hz89OMvfcyu9Ef89wC"
+ },
+ "la sonora dinamita|oye": {
+  "artist": "La Sonora Dinamita",
+  "artist_id": "13or1Wf6ipcvSIiurZATvw",
+  "duration_ms": 189954,
+  "name": "Oye",
+  "uri": "spotify:track:24m2aBMuN1fbtI2rA8V93H"
+ },
  "legallyrxx|poema a tus problemas": {
   "artist": "legallyrxx",
   "artist_id": "4CairTbnNW5l8GxiRIzsZ3",
@@ -539,12 +801,61 @@
   "name": "Lola Bunny",
   "uri": "spotify:track:7IzbHY75UhGztauT7U5eKb"
  },
+ "los angeles azules|el liston de tu pelo": {
+  "artist": "Los Ángeles Azules",
+  "artist_id": "0ZCO8oVkMj897cKgFH7fRW",
+  "duration_ms": 216106,
+  "name": "El Listón De Tu Pelo",
+  "uri": "spotify:track:5hrxAFrYbNTLjAYSrmbpgr"
+ },
+ "los askis|vienes y te vas": {
+  "artist": "Los Askis",
+  "artist_id": "7wiOKrtPg196Hh90CdoKPi",
+  "duration_ms": 228266,
+  "name": "Vienes y Te Vas",
+  "uri": "spotify:track:3M2t0F0D6qpfsUU0HTMqPU"
+ },
  "los dareyes de la sierra|frecuencia": {
   "artist": "Los Dareyes De La Sierra",
   "artist_id": "1ZMJSCQw8DIefcLb1FIpY0",
   "duration_ms": 190431,
   "name": "Frecuencia",
   "uri": "spotify:track:56bPsRfOKla3bGGmVz1uk4"
+ },
+ "los mier|dulcemente enamorada": {
+  "artist": "Los Mier",
+  "artist_id": "2B8mbONjmLnXk4wpqF5UPQ",
+  "duration_ms": 159306,
+  "name": "Dulcemente Enamorada",
+  "uri": "spotify:track:2hWTlxqGczIVUC3tl6LaMJ"
+ },
+ "los palmeras|el bombon": {
+  "artist": "Los Palmeras",
+  "artist_id": "2Htm0q72SjGSmsy8EOIhRG",
+  "duration_ms": 203933,
+  "name": "El Bombón",
+  "uri": "spotify:track:68drjp77R32xEkzP1vxlF6"
+ },
+ "los siete latinos|baila baila": {
+  "artist": "Los Siete Latinos",
+  "artist_id": "5au5rwkZfDh9KsdtZGd860",
+  "duration_ms": 232360,
+  "name": "Baila Baila",
+  "uri": "spotify:track:5XrNiNyzVXGxpUw5utRc3N"
+ },
+ "luis fonsi|despacito": {
+  "artist": "Luis Fonsi",
+  "artist_id": "4V8Sr092TqfHkfAA5fXXqG",
+  "duration_ms": 228826,
+  "name": "Despacito - Remix",
+  "uri": "spotify:track:6rPO02ozF3bM7NnOV4h6s2"
+ },
+ "luis miguel|mas alla de todo": {
+  "artist": "Luis Miguel",
+  "artist_id": "2nszmSgqreHSdJA3zWPyrW",
+  "duration_ms": 245133,
+  "name": "Más Allá De Todo",
+  "uri": "spotify:track:7CbgafOaqArpdlZVlTpNeA"
  },
  "luis r conriquez|bandida": {
   "artist": "Luis R Conriquez",
@@ -566,6 +877,13 @@
   "duration_ms": 147011,
   "name": "Si No Quieres No",
   "uri": "spotify:track:6of72h8xtjrQaCC2ID6z8E"
+ },
+ "mac miller|cinderella": {
+  "artist": "Mac Miller",
+  "artist_id": "4LLpKhyESsyAXpc4laK94U",
+  "duration_ms": 480222,
+  "name": "Cinderella (feat. Ty Dolla $ign)",
+  "uri": "spotify:track:51gWCGUrEAttb81SfbN3mH"
  },
  "marc segui|tiroteo": {
   "artist": "Marc Seguí",
@@ -672,12 +990,26 @@
   "name": "OLIVIA LA FLAKA",
   "uri": "spotify:track:6756nr1dYiw5aNLSgIHNOI"
  },
+ "natti natasha|ram pam pam": {
+  "artist": "NATTI NATASHA",
+  "artist_id": "1GDbiv3spRmZ1XdM1jQbT7",
+  "duration_ms": 200785,
+  "name": "Ram Pam Pam",
+  "uri": "spotify:track:4DHDIdeayp8xvlyg22wREO"
+ },
  "neton vega|morena": {
   "artist": "Neton Vega",
   "artist_id": "6pV5zH2LzjOUHaAvENdMMa",
   "duration_ms": 193728,
   "name": "Morena",
   "uri": "spotify:track:4oB8Xd7gMlUEtWoD8bmCXW"
+ },
+ "neton vega|olimpo": {
+  "artist": "Neton Vega",
+  "artist_id": "6pV5zH2LzjOUHaAvENdMMa",
+  "duration_ms": 149729,
+  "name": "Olimpo",
+  "uri": "spotify:track:0vGKL7wzfkhzGEJScbYt7N"
  },
  "nine inch nails|head like a hole": null,
  "nine inch nails|hurt": {
@@ -750,6 +1082,13 @@
   "name": "Un Minuto",
   "uri": "spotify:track:2do7yGKJDjZhN4Zo8WgpQc"
  },
+ "peso pluma|chiclona": {
+  "artist": "Peso Pluma",
+  "artist_id": "12GqGscKJx3aE4t07u7eVZ",
+  "duration_ms": 161620,
+  "name": "chiclona",
+  "uri": "spotify:track:4icM6ny646bWf318ws9LWz"
+ },
  "peso pluma|hollywood": {
   "artist": "Peso Pluma",
   "artist_id": "12GqGscKJx3aE4t07u7eVZ",
@@ -785,6 +1124,7 @@
   "name": "putielegante",
   "uri": "spotify:track:4BXbjwe562hQ8AzEV5lmPc"
  },
+ "pharrell n o r e|yeah nigga": null,
  "ptazeta|azucar": {
   "artist": "Ptazeta",
   "artist_id": "5UN0rzL594mWY2RbOtZqIN",
@@ -827,6 +1167,27 @@
   "name": "¿CÓMO TE VA, QUERIDA?",
   "uri": "spotify:track:2p89F5HPntIfuJ1SnuPoeK"
  },
+ "rey quinto|atravesao": {
+  "artist": "Rey Quinto",
+  "artist_id": "7EpdzasUopr1eDw9i66Of0",
+  "duration_ms": 180000,
+  "name": "ATRAVESAO",
+  "uri": "spotify:track:6U7pLc5fR5ksO2Ljl7Bgjo"
+ },
+ "rob base dj ez rock|it takes two": {
+  "artist": "Rob Base & DJ EZ Rock",
+  "artist_id": "6vwFR7NilfrQ4AX0d41fWu",
+  "duration_ms": 300373,
+  "name": "It Takes Two",
+  "uri": "spotify:track:0gFB5H3pHN13ERt2FyMuWi"
+ },
+ "rodolfo aicardi|limoncito con ron": {
+  "artist": "Rodolfo Aicardi",
+  "artist_id": "3IUAZiICL3J7GlHYPgT414",
+  "duration_ms": 260607,
+  "name": "Limoncito Con Ron",
+  "uri": "spotify:track:3CDbunhBpefJGo286Y5YHG"
+ },
  "santa fe klan|todo va estar bien": {
   "artist": "Santa Fe Klan",
   "artist_id": "4tm8CEdm4pkQsEh4jIr9Yp",
@@ -854,6 +1215,13 @@
   "duration_ms": 158613,
   "name": "Ya No Te Hago Falta (Con Ed Maverick)",
   "uri": "spotify:track:6UaIXNg4TUkpI9QGQYlFYi"
+ },
+ "shakira|whenever wherever": {
+  "artist": "Shakira",
+  "artist_id": "0EmeFodog0BfCgMzAIvKQp",
+  "duration_ms": 197026,
+  "name": "Whenever, Wherever",
+  "uri": "spotify:track:0RJWhctsc1G1Hg3Ov2th7x"
  },
  "shankar mahadevan jaspinder narula sunidhi chauhan|bumbro": null,
  "t3r elemento|aerolinea carrillo": {
@@ -932,6 +1300,13 @@
   "duration_ms": 225240,
   "name": "King Diamond",
   "uri": "spotify:track:1EwnG3lDjVk9sNbHkQb3RX"
+ },
+ "the killers|all these things that i ve done": {
+  "artist": "The Killers",
+  "artist_id": "0C0XlULifJtAgn6ZNCW2eu",
+  "duration_ms": 301866,
+  "name": "All These Things That I've Done",
+  "uri": "spotify:track:5vollujufHY0jMZxx77VWr"
  },
  "the killers|joseph better you than me": {
   "artist": "The Killers",
@@ -1031,12 +1406,26 @@
   "name": "TU SI",
   "uri": "spotify:track:2JurHzCT0Qh9IeqzuhWqjg"
  },
+ "tommy richman|million dollar baby": {
+  "artist": "Tommy Richman",
+  "artist_id": "1WaFQSHVGZQJTbf0BdxdNo",
+  "duration_ms": 155151,
+  "name": "MILLION DOLLAR BABY",
+  "uri": "spotify:track:5AJ9hqTS2wcFQCELCFRO7A"
+ },
  "tony aguirre|malas rachas": {
   "artist": "Tony Aguirre",
   "artist_id": "6twEaJ9RPRYiCmWapjG8xh",
   "duration_ms": 260285,
   "name": "Malas Rachas - En Vivo",
   "uri": "spotify:track:3CRbCuucscl5CNGhvU5090"
+ },
+ "vicente fernandez|estos celos": {
+  "artist": "Vicente Fernández",
+  "artist_id": "4PPoI9LuYeFX8V674Z1R6l",
+  "duration_ms": 190226,
+  "name": "Estos Celos",
+  "uri": "spotify:track:6u6kH7V7Tx5xDJtF82vVw0"
  },
  "victor valverde|el mayor de los ranas": {
   "artist": "Victor Valverde",
@@ -1045,12 +1434,20 @@
   "name": "El Mayor De Los Ranas (Version VV)",
   "uri": "spotify:track:0Oyew5PGDqAALEGgSRJYpg"
  },
+ "voltio baby ranks|gansta": null,
  "weezer|i m just being honest": {
   "artist": "Weezer",
   "artist_id": "3jOstUTkEu2JkjvRdBA5Gu",
   "duration_ms": 236386,
   "name": "I’m Just Being Honest",
   "uri": "spotify:track:1jZ8zhjl5Gvg7AHfKJKDXz"
+ },
+ "weezer|mr blue sky": {
+  "artist": "Weezer",
+  "artist_id": "3jOstUTkEu2JkjvRdBA5Gu",
+  "duration_ms": 286346,
+  "name": "Mr. Blue Sky",
+  "uri": "spotify:track:7ptKh9V0xt8CjLn0Z7ZgYd"
  },
  "white lies|death": {
   "artist": "White Lies",
@@ -1066,12 +1463,26 @@
   "name": "Dosis",
   "uri": "spotify:track:6VUGq7Gi6q5luloeeROI6W"
  },
+ "xavi|la morrita": {
+  "artist": "Xavi",
+  "artist_id": "3Me35AWHCGqW4sZ7bWWJt1",
+  "duration_ms": 154951,
+  "name": "La Morrita",
+  "uri": "spotify:track:29YP167FTBz8m3937YbKDw"
+ },
  "xavi|ojitos de miel": {
   "artist": "Xavi",
   "artist_id": "3Me35AWHCGqW4sZ7bWWJt1",
   "duration_ms": 208213,
   "name": "Ojitos de Miel",
   "uri": "spotify:track:3IXAEiGjRot0UTgNelhAJZ"
+ },
+ "yeyo|4rab3": {
+  "artist": "Yeyo",
+  "artist_id": "5KWQms4jSjzMC3P9cJUP9L",
+  "duration_ms": 152000,
+  "name": "4rab3",
+  "uri": "spotify:track:5QrUkl7Ao2FYn0yVxVmXO7"
  },
  "young the giant|my body": {
   "artist": "Young the Giant",
