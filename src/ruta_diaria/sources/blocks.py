@@ -1,7 +1,7 @@
 """Bloques del día: cada bloque de canciones es un género o tema sorteado.
 
 Tres familias de candidatos:
-- taste: géneros de mis artistas top (Spotify), pesados por su afinidad.
+- taste: géneros de mis artistas top (tags de MusicBrainz vía ListenBrainz), por afinidad.
 - popular: charts de Deezer por género con artistas míos (lo popular que me puede gustar).
 - theme: los temas de config.yaml.
 """
@@ -9,7 +9,7 @@ Tres familias de candidatos:
 import logging
 import random
 from collections import defaultdict
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 from ruta_diaria.clients.deezer import DeezerClient, DeezerError
 from ruta_diaria.clients.listenbrainz import ListenBrainzClient, ListenBrainzError
@@ -20,6 +20,7 @@ from ruta_diaria.sources.taste import Taste
 from ruta_diaria.sources.themes import fetch_theme
 
 TOP_GENRES = 15  # géneros de mi perfil que entran al sorteo
+GENRE_ARTISTS = 30  # mis artistas más afines a los que se les buscan géneros
 PAIRS_TO_RESOLVE = 10  # por bloque, de LB Radio o del chart (cada uno puede costar una búsqueda)
 THEME_SEED_WEIGHT = 0.5  # afinidad asumida para semillas de un tema que no están en mi perfil
 FAVORITES = "tus favoritas"
@@ -34,6 +35,28 @@ class BlockSpec:
     weight: float = 1.0
     seeds: tuple[str, ...] = ()  # mis artistas del bloque (nombres): de ahí salen las seguras
     pairs: tuple[tuple[str, str], ...] = ()  # (artista, título) del chart, para popular
+
+
+def with_genres(
+    taste: Taste,
+    listenbrainz: ListenBrainzClient | None,
+    cache: dict[str, list[str]],
+    top_n: int = GENRE_ARTISTS,
+) -> Taste:
+    """Taste con los géneros de mis artistas más afines. Spotify ya no los da (llegan
+    vacíos), así que salen de LB ubicando al artista por una de mis canciones suyas.
+    Cachea por artist_id, también vacíos: los géneros de un artista casi no cambian."""
+    by_artist = {t.artist_id: t for t in reversed(taste.tracks)}  # una canción por artista
+    ranked = sorted(taste.profile, key=lambda a: taste.profile[a], reverse=True)[:top_n]
+    for aid in ranked:
+        if aid in cache or aid not in by_artist or listenbrainz is None:
+            continue
+        t = by_artist[aid]
+        try:
+            cache[aid] = listenbrainz.artist_genres(t.artist, t.name)
+        except ListenBrainzError as e:  # sin caché: se reintenta otro día
+            log.warning("Géneros de %s no disponibles (%s).", t.artist, e)
+    return replace(taste, genres={a: cache[a] for a in ranked if cache.get(a)})
 
 
 def taste_specs(taste: Taste, top_n: int = TOP_GENRES) -> list[BlockSpec]:

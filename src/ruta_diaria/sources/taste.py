@@ -65,7 +65,8 @@ class Taste:
     profile: dict[str, float]  # artist_id → afinidad [0, 1]
     tracks: list[Track]  # pool seguro
     names: dict[str, str]  # artist_id → nombre (las fuentes externas usan nombres)
-    genres: dict[str, list[str]] = field(default_factory=dict)  # artist_id → géneros (Spotify)
+    # artist_id → géneros; Spotify ya no los da, los llena blocks.with_genres.
+    genres: dict[str, list[str]] = field(default_factory=dict)
 
     def top_artists(self, n: int) -> list[tuple[str, float]]:
         """(nombre, afinidad) de los n artistas más afines."""

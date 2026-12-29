@@ -8,6 +8,7 @@ from ruta_diaria.sources.podcasts import (
     filter_shows,
     fits,
     latest_unplayed,
+    newest_unplayed_fitting,
     parse_episode,
 )
 
@@ -39,6 +40,13 @@ def test_latest_unplayed_skips_played_and_old() -> None:
     eps = [ep("new", played=True), ep("mid", day=8), ep("old", day=1)]
     assert latest_unplayed(eps, TODAY, 3).name == "mid"
     assert latest_unplayed([ep("old", day=1)], TODAY, 3) is None
+
+
+def test_newest_unplayed_fitting_ignores_age_but_not_length_or_played() -> None:
+    older = Episode("u", "older-ok", "show", 10 * MIN, date(2025, 1, 1), False)
+    eps = [ep("new-long", 45), ep("new-played", 10, day=8, played=True), ep("old-ok", day=1), older]
+    assert newest_unplayed_fitting(eps, 4 * MIN, 20 * MIN).name == "old-ok"
+    assert newest_unplayed_fitting([ep("long", 45)], 4 * MIN, 20 * MIN) is None
 
 
 def test_fits_duration_window() -> None:

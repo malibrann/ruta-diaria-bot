@@ -43,9 +43,10 @@ Last.fm queda descartado: desde el 1 de diciembre de 2026 sus API keys exigen su
 - `GET /artist/{id}/radio` → mezcla algorítmica basada en el artista, útil para temas.
 - Respetar el límite de ~50 requests por 5 s; throttle simple en el cliente.
 
-**ListenBrainz (opcional, para temas por tag):** cuenta gratuita y token de usuario (secret `LISTENBRAINZ_TOKEN`).
+**ListenBrainz (géneros de mis artistas y radio por tag):** cuenta gratuita y token de usuario (secret `LISTENBRAINZ_TOKEN`); LB Radio exige token (verificado dic 2026). Máx. 1 request/s y `User-Agent` con nombre de la app.
 - `GET /1/explore/lb-radio?prompt=tag:(rock, 2000s)&mode=easy|medium|hard` con header `Authorization: Token <token>`. Devuelve una playlist JSPF con título y artista por pista.
-- Si no hay token configurado, los temas funcionan solo con semillas vía Deezer.
+- `tag:(a, b)` exige todos los tags; si da menos de 10 pistas se relaja a `tag:(a, b)::or`.
+- Si no hay token configurado, no hay bloques de mis géneros y los temas funcionan solo con semillas vía Deezer.
 
 **Resolución a Spotify:** las fuentes externas devuelven nombres; se resuelven a URIs de Spotify con `search` (`track:"X" artist:"Y"`, limit 3) y se valida coincidencia normalizada de artista y título.
 - Cachear resoluciones nombre→URI en `state/uri_cache.json` para ahorrar llamadas.
@@ -80,7 +81,8 @@ ruta-diaria-bot/
 ├── state/
 │   ├── history.json             # lo que ya sonó (lo commitea el workflow)
 │   ├── uri_cache.json
-│   └── deezer_ids.json          # caché nombre → ID de artista en Deezer
+│   ├── deezer_ids.json          # caché nombre → ID de artista en Deezer
+│   └── artist_genres.json       # caché artist_id → géneros (ListenBrainz)
 ├── tests/
 └── .github/workflows/daily.yml
 ```
@@ -101,7 +103,7 @@ mix:                           # proporciones dentro de cada bloque de canciones
   discovery: 0.4               # similares / populares / del tema
 
 blocks:                        # familia de donde se sortea el género de cada bloque
-  taste: 0.5                   # géneros de mis artistas top (Spotify)
+  taste: 0.5                   # géneros de mis artistas top (ListenBrainz)
   popular: 0.3                 # charts de Deezer por género con artistas míos
   themes: 0.2                  # los temas de abajo
 
@@ -116,7 +118,8 @@ podcasts:
     - id: <spotify_show_id>
       name: CREATIVO
   language: es
-  queries: [noticias, ciencia, historia, biología, datos curiosos]   # descubrimiento por búsqueda
+  news_queries: [noticias, resumen de noticias]   # solo el último episodio y reciente
+  queries: [ciencia, historia, datos curiosos]    # atemporales: cualquier episodio no escuchado que quepa
   blocklist: [asmr, dormir]    # palabras en el nombre del show que lo descartan
 
 themes:                        # tema = artistas semilla (Deezer) + tags opcionales (ListenBrainz)
@@ -142,10 +145,10 @@ history:
 1. **Perfil de gusto:** top artists (3 rangos de tiempo) + top tracks + guardadas → conjunto de artistas "afines" con peso (short_term pesa más).
 2. **Podcasts:** dos tipos.
    - `pinned`: el episodio más reciente no `fully_played` y de menos de `max_age_days` va al final, sin importar su duración ni contar en `duration` (ej. 3 h + CREATIVO).
-   - Descubiertos: `GET /search?type=show` con cada query, filtrar por idioma y `blocklist`, sortear con la seed del día, y tomar solo el último episodio no escuchado de cada show si dura entre `episode_min` y `episode_max` (si no, el show se salta: nada de noticias atrasadas).
+   - Descubiertos: `GET /search?type=show` con cada query, filtrar por idioma y `blocklist`, sortear con la seed del día, y tomar un episodio por show de entre `episode_min` y `episode_max`. Shows de `news_queries`: solo el último no escuchado y de menos de `max_age_days` (si no cabe, el show se salta: nada de noticias atrasadas). Shows de `queries` (atemporales): el no escuchado más reciente que quepa, de cualquier fecha.
 3. **Plan** (función pura): elegir cuántos episodios (en el orden sorteado), cuántos bloques y cuántas canciones por bloque (`songs_per_block`). Prioridad: quedar en [`min`, `max`]; luego alternancia perfecta (bloques = episodios + 1); luego acercarse a `target`. Si faltan podcasts, sobran bloques y van seguidos.
 4. **Sorteo de bloques:** por bloque se sortea una familia según `blocks` y dentro de ella un género según su peso, sin repetir género. Familias:
-   - `taste`: géneros (`genres` de Spotify) de mis artistas top, pesados por afinidad.
+   - `taste`: géneros de mis artistas top, pesados por afinidad. Spotify devuelve `genres` vacío (verificado dic 2026), así que salen de ListenBrainz `GET /1/metadata/lookup/?artist_name&recording_name&metadata=true&inc=artist tag` con una canción mía del artista: tags con `genre_mbid` de ese artista, top 3 por `count`. Caché en `state/artist_genres.json`. Sin token de LB no hay esta familia.
    - `popular`: Deezer `/genre` + `/chart/{id}/tracks`; un chart entra solo si tiene artistas míos y pesa por su afinidad.
    - `themes`: los de config; `theme_today` va forzado como primer bloque.
    - Si se agotan, "tus favoritas" (toda mi biblioteca).

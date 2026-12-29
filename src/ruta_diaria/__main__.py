@@ -25,6 +25,7 @@ from ruta_diaria.sources.blocks import (
     popular_specs,
     taste_specs,
     theme_specs,
+    with_genres,
 )
 from ruta_diaria.sources.podcasts import fetch_discovered, fetch_pinned
 from ruta_diaria.sources.resolve import Resolver, load_cache, save_cache
@@ -126,6 +127,14 @@ def main() -> None:
     uri_cache_path, ids_cache_path = STATE_DIR / "uri_cache.json", STATE_DIR / "deezer_ids.json"
     resolver = Resolver(spotify, load_cache(uri_cache_path))
     artist_ids = load_cache(ids_cache_path)
+    genres_cache_path = STATE_DIR / "artist_genres.json"
+    genres_cache = load_cache(genres_cache_path)
+    taste = with_genres(taste, listenbrainz, genres_cache)
+    save_cache(genres_cache_path, genres_cache)
+    if not taste.genres:
+        logging.warning(
+            "Sin géneros de mis artistas (¿falta LISTENBRAINZ_TOKEN?): solo charts y temas."
+        )
 
     families = {
         "taste": taste_specs(taste),

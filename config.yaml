@@ -20,17 +20,18 @@ layout:
   songs_per_block: [4, 6]      # canciones → 1 podcast → canciones → …; empieza y acaba con canciones
 
 podcasts:
-  max_age_days: 7              # ignorar episodios más viejos
+  max_age_days: 7              # fijos y noticias: ignorar episodios más viejos
   episode_min: 4               # los descubiertos van entre bloques: cortos
   episode_max: 20
   pinned:                      # si hay episodio nuevo, va al final, sin contar en la duración
     - id: 5Wik1DfA7kLiqRP9wNwFap
       name: CREATIVO
   language: es
-  queries:                     # búsquedas para descubrir episodios cortos entre bloques
+  news_queries:                # noticias: solo el último episodio del show, y de max_age_days
     - noticias
     - resumen de noticias
     - noticias en 5 minutos
+  queries:                     # atemporales: cualquier episodio no escuchado que quepa
     - cápsulas
     - tecnología
     - ciencia

@@ -10,7 +10,13 @@ from ruta_diaria.clients.deezer import DeezerClient, DeezerError
 from ruta_diaria.clients.listenbrainz import API as LB
 from ruta_diaria.clients.listenbrainz import ListenBrainzClient, ListenBrainzError
 from ruta_diaria.models import Track
-from ruta_diaria.sources.blocks import BlockSpec, pick_blocks, popular_specs, taste_specs
+from ruta_diaria.sources.blocks import (
+    BlockSpec,
+    pick_blocks,
+    popular_specs,
+    taste_specs,
+    with_genres,
+)
 from ruta_diaria.sources.discovery import fetch_discovery
 from ruta_diaria.sources.resolve import Resolver, deezer_artist_id, normalize
 from ruta_diaria.sources.taste import Taste
@@ -118,6 +124,65 @@ def test_lb_radio_relaxes_to_or_when_all_tags_give_too_few() -> None:
     assert route.calls[1].request.url.params["prompt"] == (
         "tag:(corridos tumbados, regional mexicano)::or"
     )
+
+
+def lookup_reply(artists: list[tuple[str, str]], tags: list[tuple[str, str, int, bool]]) -> dict:
+    """artists: (nombre, mbid); tags: (mbid, tag, count, es_género)."""
+    return {"metadata": {
+        "artist": {"artists": [{"name": n, "artist_mbid": m} for n, m in artists]},
+        "tag": {"artist": [{"artist_mbid": m, "tag": t, "count": c,
+                            **({"genre_mbid": "g"} if g else {})} for m, t, c, g in tags]},
+    }}  # fmt: skip
+
+
+@respx.mock
+def test_lb_artist_genres_only_genres_of_that_artist_by_count() -> None:
+    route = respx.get(f"{LB}/metadata/lookup/").respond(json=lookup_reply(
+        [("Junior H", "jh"), ("Snow", "sn")],
+        [("jh", "regional mexicano", 2, True), ("jh", "corrido tumbado", 5, True),
+         ("jh", "mexican", 9, False), ("sn", "hip hop", 20, True), ("jh", "sierreño", 1, True),
+         ("jh", "trap", 1, True)],
+    ))  # fmt: skip
+    genres = ListenBrainzClient("tok").artist_genres("Junior H", "Te Alejaste")
+    assert genres == ["corrido tumbado", "regional mexicano", "sierreño"]  # top 3, sin "mexican"
+    assert route.calls[0].request.url.params["recording_name"] == "Te Alejaste"
+
+
+@respx.mock
+def test_lb_artist_genres_single_credit_tolerates_accents() -> None:
+    respx.get(f"{LB}/metadata/lookup/").respond(
+        json=lookup_reply([("Carín León", "cl")], [("cl", "regional mexicano", 3, True)])
+    )
+    assert ListenBrainzClient("tok").artist_genres("Carin Leon", "X") == ["regional mexicano"]
+
+
+class GenresLB:
+    def __init__(self) -> None:
+        self.calls: list[str] = []
+
+    def artist_genres(self, artist: str, title: str) -> list[str]:
+        self.calls.append(artist)
+        if artist == "Down":
+            raise ListenBrainzError("HTTP 503")
+        return {"A": ["rock"], "B": []}[artist]
+
+
+def test_with_genres_uses_cache_and_skips_failures() -> None:
+    taste = Taste(
+        {"a": 1.0, "b": 0.9, "c": 0.8, "d": 0.7},
+        [
+            Track("u1", "s", "a", "A", 1),
+            Track("u2", "s", "b", "B", 1),
+            Track("u3", "s", "d", "Down", 1),
+        ],
+        {"a": "A", "b": "B", "c": "C", "d": "Down"},
+    )  # c no tiene canciones mías: no se puede ubicar
+    cache = {"a": ["cached"]}
+    lb = GenresLB()
+    out = with_genres(taste, lb, cache)
+    assert lb.calls == ["B", "Down"]
+    assert out.genres == {"a": ["cached"]}
+    assert cache == {"a": ["cached"], "b": []}  # vacío se cachea; la falla no
 
 
 @respx.mock
