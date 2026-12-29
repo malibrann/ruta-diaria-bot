@@ -106,6 +106,23 @@ def test_lb_radio_parses_jspf_and_sends_token() -> None:
 
 
 @respx.mock
+def test_lb_radio_relaxes_to_or_when_all_tags_give_too_few() -> None:
+    def reply(request):  # AND sin pistas → 400 (así responde LB); OR sí trae
+        if request.url.params["prompt"].endswith("::or"):
+            return httpx.Response(200, json={"payload": {"jspf": {"playlist": {"track": [
+                {"creator": "Junior H", "title": "Y Lloro"}]}}}})  # fmt: skip
+        return httpx.Response(400, json={"error": "no recordings"})
+
+    route = respx.get(f"{LB}/explore/lb-radio").mock(side_effect=reply)
+    assert ListenBrainzClient("tok").tag_radio(["corridos tumbados", "regional mexicano"]) == [
+        ("Junior H", "Y Lloro")
+    ]
+    assert route.calls[1].request.url.params["prompt"] == (
+        "tag:(corridos tumbados, regional mexicano)::or"
+    )
+
+
+@respx.mock
 def test_lb_errors_never_leak_token() -> None:
     respx.get(f"{LB}/explore/lb-radio").respond(401, json={"error": "auth"})
     with pytest.raises(ListenBrainzError) as exc:
