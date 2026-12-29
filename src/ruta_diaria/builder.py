@@ -1,6 +1,7 @@
 """Plan del día, llenado de bloques y armado final (puros)."""
 
 from collections import Counter
+from collections.abc import Callable
 from dataclasses import dataclass
 
 from ruta_diaria.models import Candidate, Episode
@@ -46,14 +47,13 @@ def plan_layout(
 def fill_block(
     safe: list[Candidate],
     discovery: list[Candidate],
-    fallback: list[Candidate],
     n: int,
     safe_share: float,
     taken: list[Candidate],
     max_per_artist: int,
 ) -> list[Candidate]:
     """n canciones: la parte segura según `safe_share`, el resto de descubrimiento; si un
-    pool no alcanza, completa el otro y al final `fallback`. Sin repetir URI de `taken`
+    pool no alcanza, completa el otro (puede quedar corto). Sin repetir URI de `taken`
     y con tope por artista contando lo ya elegido en toda la playlist."""
     used = {c.track.uri for c in taken}
     counts = Counter(c.track.artist_id for c in taken)
@@ -72,18 +72,21 @@ def fill_block(
     take(safe, round(n * safe_share))
     take(discovery, n)
     take(safe, n)
-    take(fallback, n)
+    return out
+
+
+def spread[T](items: list[T], key: Callable[[T], object]) -> list[T]:
+    """Reordena lo mínimo para no repetir `key` seguido (si es posible); el primero se queda."""
+    pending, out = list(items), []
+    while pending:
+        prev = key(out[-1]) if out else None
+        i = next((i for i, x in enumerate(pending) if key(x) != prev), 0)
+        out.append(pending.pop(i))
     return out
 
 
 def spread_artists(songs: list[Candidate]) -> list[Candidate]:
-    """Reordena lo mínimo para no repetir artista seguido (si es posible)."""
-    pending, out = list(songs), []
-    while pending:
-        prev = out[-1].track.artist_id if out else None
-        i = next((i for i, c in enumerate(pending) if c.track.artist_id != prev), 0)
-        out.append(pending.pop(i))
-    return out
+    return spread(songs, key=lambda c: c.track.artist_id)
 
 
 def assemble(blocks: list[list[Candidate]], episodes: list[Episode]) -> list[Candidate | Episode]:

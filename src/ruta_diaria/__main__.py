@@ -25,8 +25,8 @@ from ruta_diaria.sources.blocks import (
     popular_specs,
     taste_specs,
     theme_specs,
-    with_genres,
 )
+from ruta_diaria.sources.genres import GenreIndex
 from ruta_diaria.sources.podcasts import fetch_discovered, fetch_pinned
 from ruta_diaria.sources.resolve import Resolver, load_cache, save_cache
 from ruta_diaria.sources.taste import fetch_taste
@@ -43,7 +43,7 @@ def target_date(now: dt.datetime, scheduled: bool) -> dt.date:
 
     El cron corre de noche (GitHub lo retrasa horas): de mediodía en adelante arma la de
     mañana; si el retraso lo empuja a la madrugada, sigue siendo la de ese día.
-    Las corridas manuales ("solo por hoy") siempre son para hoy.
+    Las corridas manuales siempre son para hoy.
     """
     return (now + dt.timedelta(hours=12)).date() if scheduled else now.date()
 
@@ -127,36 +127,46 @@ def main() -> None:
     uri_cache_path, ids_cache_path = STATE_DIR / "uri_cache.json", STATE_DIR / "deezer_ids.json"
     resolver = Resolver(spotify, load_cache(uri_cache_path))
     artist_ids = load_cache(ids_cache_path)
-    genres_cache_path = STATE_DIR / "artist_genres.json"
-    genres_cache = load_cache(genres_cache_path)
-    taste = with_genres(taste, listenbrainz, genres_cache)
-    save_cache(genres_cache_path, genres_cache)
-    if not taste.genres:
-        logging.warning(
-            "Sin géneros de mis artistas (¿falta LISTENBRAINZ_TOKEN?): solo charts y temas."
-        )
+    tags_cache_path = STATE_DIR / "artist_tags.json"
+    index = GenreIndex(listenbrainz, load_cache(tags_cache_path))
+    # Familia de cada canción mía: un bloque solo lleva canciones de su familia.
+    families = {t.uri: index.family(t.artist, t.name) for t in taste.tracks}
+    if not any(families.values()):
+        logging.warning("Sin géneros de mis artistas (¿falta LISTENBRAINZ_TOKEN?).")
 
-    families = {
-        "taste": taste_specs(taste),
-        "popular": popular_specs(deezer, taste),
+    sources = {
+        "taste": taste_specs(taste, families, index),
+        "popular": popular_specs(deezer, taste, families),
         "themes": theme_specs(themes),
     }
-    forced_spec = next((b for b in families["themes"] if b.name == forced), None)
-    specs = pick_blocks(families, config["blocks"], plan.blocks, rng("blocks"), forced_spec)
+    forced_spec = next((b for b in sources["themes"] if b.name == forced), None)
+    if forced and forced_spec is None:
+        raise SystemExit(f"El tema {forced} no encaja en ninguna familia de género.")
+    specs = pick_blocks(sources, config["blocks"], plan.blocks, rng("blocks"), forced_spec)
+    if len(specs) < plan.blocks:
+        logging.warning("Solo hubo géneros para %d de %d bloques.", len(specs), plan.blocks)
 
     max_per_artist = config["history"]["max_per_artist"]
-    fallback = score(taste.tracks, "safe", taste.profile, rng("safe_score"), recent)
     blocks: list[list[Candidate]] = []
     taken: list[Candidate] = []
     for i, spec in enumerate(specs):
         safe, disc, extra_affinity = fetch_block(
-            spec, taste, deezer, listenbrainz, resolver, artist_ids, themes, rng(f"b{i}"), recent
+            spec,
+            taste,
+            families,
+            index,
+            deezer,
+            listenbrainz,
+            resolver,
+            artist_ids,
+            themes,
+            rng(f"b{i}"),
+            recent,
         )
         affinity = extra_affinity | taste.profile
         block = fill_block(
             score(safe, "safe", affinity, rng(f"b{i}:safe"), recent),
             score(disc, "discovery", affinity, rng(f"b{i}:disc"), recent),
-            fallback,
             plan.songs_per_block,
             config["mix"]["safe"],
             taken,
@@ -167,6 +177,7 @@ def main() -> None:
         blocks.append(block)
     save_cache(uri_cache_path, resolver.cache)
     save_cache(ids_cache_path, artist_ids)
+    save_cache(tags_cache_path, index.cache)
 
     playlist = assemble(blocks, plan.episodes)
     with_extras = append_extras(playlist, pinned)

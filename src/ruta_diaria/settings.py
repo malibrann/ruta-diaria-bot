@@ -1,4 +1,4 @@
-"""Carga config.yaml. Los overrides por env vars llegan en la fase 6."""
+"""Carga config.yaml y variables de entorno requeridas."""
 
 import os
 from pathlib import Path

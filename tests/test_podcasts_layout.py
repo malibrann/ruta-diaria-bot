@@ -124,17 +124,16 @@ def test_plan_stays_in_range_and_alternates_when_possible(n_eps: int) -> None:
 def test_fill_block_mixes_safe_and_discovery() -> None:
     safe = [song(f"s{i}", f"sa{i}") for i in range(10)]
     disc = [song(f"d{i}", f"da{i}", "discovery") for i in range(10)]
-    out = fill_block(safe, disc, [], 5, 0.6, [], 3)
+    out = fill_block(safe, disc, 5, 0.6, [], 3)
     assert [c.source for c in out].count("safe") == 3 and len(out) == 5
 
 
-def test_fill_block_falls_back_and_respects_playlist_wide_rules() -> None:
+def test_fill_block_completes_with_other_pool_and_respects_playlist_wide_rules() -> None:
     taken = [song("s0", "x"), song("t", "x")]
-    safe = [song("s0", "a"), song("s1", "x")]  # s0 ya está; x ya llegó a su tope de 2
-    disc: list[Candidate] = []
-    fallback = [song(f"f{i}", f"fa{i}") for i in range(5)]
-    out = fill_block(safe, disc, fallback, 4, 0.6, taken, 2)
-    assert [c.track.uri for c in out] == ["f0", "f1", "f2", "f3"]
+    safe = [song("s0", "a"), song("s1", "x"), song("s2", "b")]  # s0 ya está; x llegó a su tope
+    disc = [song(f"d{i}", f"da{i}", "discovery") for i in range(5)]
+    out = fill_block(safe, disc, 4, 0.6, taken, 2)
+    assert [c.track.uri for c in out] == ["s2", "d0", "d1", "d2"]
 
 
 def test_append_extras_goes_last_without_two_episodes_in_a_row() -> None:

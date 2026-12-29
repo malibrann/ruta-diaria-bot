@@ -12,12 +12,13 @@ from ruta_diaria.clients.listenbrainz import ListenBrainzClient, ListenBrainzErr
 from ruta_diaria.models import Track
 from ruta_diaria.sources.blocks import (
     BlockSpec,
+    fetch_block,
     pick_blocks,
     popular_specs,
     taste_specs,
-    with_genres,
 )
 from ruta_diaria.sources.discovery import fetch_discovery
+from ruta_diaria.sources.genres import GenreIndex, family_of
 from ruta_diaria.sources.resolve import Resolver, deezer_artist_id, normalize
 from ruta_diaria.sources.taste import Taste
 
@@ -156,33 +157,55 @@ def test_lb_artist_genres_single_credit_tolerates_accents() -> None:
     assert ListenBrainzClient("tok").artist_genres("Carin Leon", "X") == ["regional mexicano"]
 
 
-class GenresLB:
-    def __init__(self) -> None:
-        self.calls: list[str] = []
+# --- familias de género ---
+
+
+@pytest.mark.parametrize(
+    ("genres", "family"),
+    [
+        (["corrido tumbado"], "regional mexicano"),
+        (["Sierreño"], "regional mexicano"),
+        (["Traditional Mexicano"], "regional mexicano"),
+        (["trap latino", "hip hop"], "urbano latino"),  # el primero manda
+        (["Reggaetón"], "urbano latino"),
+        (["jazz rap"], "hip hop"),
+        (["Rap/Hip Hop"], "hip hop"),
+        (["alternative metal", "nu metal"], "metal"),
+        (["neo-psychedelia"], "rock"),
+        (["R&B"], "r&b y soul"),
+        (["dancehall"], "reggae"),
+        (["british", "indie rock"], "rock"),  # lo que no es género se salta
+        (["Latin Music"], None),
+        ([], None),
+    ],
+)
+def test_family_of(genres: list[str], family: str | None) -> None:
+    assert family_of(genres) == family
+
+
+class TagsLB:
+    def __init__(self, tags: dict[str, list[str]]) -> None:
+        self.tags, self.calls = tags, []
 
     def artist_genres(self, artist: str, title: str) -> list[str]:
         self.calls.append(artist)
         if artist == "Down":
             raise ListenBrainzError("HTTP 503")
-        return {"A": ["rock"], "B": []}[artist]
+        return self.tags.get(artist, [])
 
 
-def test_with_genres_uses_cache_and_skips_failures() -> None:
-    taste = Taste(
-        {"a": 1.0, "b": 0.9, "c": 0.8, "d": 0.7},
-        [
-            Track("u1", "s", "a", "A", 1),
-            Track("u2", "s", "b", "B", 1),
-            Track("u3", "s", "d", "Down", 1),
-        ],
-        {"a": "A", "b": "B", "c": "C", "d": "Down"},
-    )  # c no tiene canciones mías: no se puede ubicar
-    cache = {"a": ["cached"]}
-    lb = GenresLB()
-    out = with_genres(taste, lb, cache)
-    assert lb.calls == ["B", "Down"]
-    assert out.genres == {"a": ["cached"]}
-    assert cache == {"a": ["cached"], "b": []}  # vacío se cachea; la falla no
+def test_genre_index_caches_by_name_skips_failures_and_respects_budget() -> None:
+    lb = TagsLB({"Peso Pluma": ["corrido tumbado"]})
+    index = GenreIndex(lb, {"deftones": ["nu metal"]}, budget=3)
+    assert index.family("Deftones", "x") == "metal"  # de caché
+    assert index.family("Peso Pluma", "x") == "regional mexicano"
+    assert index.family("PESO PLUMA", "y") == "regional mexicano"  # misma clave
+    assert index.tags("Down", "x") is None  # la falla no se cachea...
+    assert index.tags("Nobody", "x") == []  # ...lo vacío sí
+    assert index.tags("Other", "x") is None  # sin presupuesto: desconocido
+    assert lb.calls == ["Peso Pluma", "Down", "Nobody"]
+    assert "down" not in index.cache and index.cache["nobody"] == []
+    assert GenreIndex(None, {}).tags("A", "x") is None
 
 
 @respx.mock
@@ -250,50 +273,94 @@ def test_discovery_skips_known_artists_and_known_songs() -> None:
 # --- bloques ---
 
 
-def test_taste_specs_rank_genres_by_affinity_and_keep_their_artists() -> None:
-    taste = Taste(
-        {"a": 1.0, "b": 0.5, "c": 0.2},
-        [],
-        {"a": "A", "b": "B", "c": "C"},
-        {"a": ["sierreno", "corridos"], "b": ["corridos"], "c": ["pop"]},
-    )
-    specs = taste_specs(taste)
-    assert [s.name for s in specs] == ["corridos", "sierreno", "pop"]
+def test_taste_specs_count_artists_only_in_their_own_family() -> None:
+    tracks = [Track("u1", "s", "a", "A", 1), Track("u2", "s", "b", "B", 1),
+              Track("u3", "s", "c", "C", 1)]  # fmt: skip
+    taste = Taste({"a": 1.0, "b": 0.5, "c": 0.2}, tracks, {"a": "A", "b": "B", "c": "C"})
+    index = GenreIndex(None, {
+        "a": ["corrido tumbado", "trap latino"],  # familia regional: "trap latino" no cuenta
+        "b": ["corrido tumbado", "sierreno"],
+        "c": ["pop"],
+    })  # fmt: skip
+    families = {t.uri: index.family(t.artist, t.name) for t in tracks}
+    specs = taste_specs(taste, families, index)
+    assert [s.name for s in specs] == ["corrido tumbado", "sierreno", "pop"]
     assert specs[0].seeds == ("A", "B") and specs[0].weight == 1.5
+    assert specs[0].family == "regional mexicano"
 
 
 class ChartDeezer:
     def genres(self) -> list[dict]:
-        return [{"id": 1, "name": "Rock"}, {"id": 2, "name": "Infantil"}]
+        return [{"id": 1, "name": "Rap/Hip Hop"}, {"id": 2, "name": "Latin Music"},
+                {"id": 3, "name": "Rock"}]  # fmt: skip
 
     def chart(self, genre_id: int, limit: int = 50) -> list[tuple[str, str]]:
-        return {1: [("Mine", "Hit"), ("Other", "X")], 2: [("Kids", "Y")]}[genre_id]
+        return {
+            1: [("Rapper", "Hit"), ("Corridero", "Corrido"), ("Other", "X")],
+            2: [("Rapper", "Y")],
+            3: [("Corridero", "Z")],
+        }[genre_id]
 
 
-def test_popular_specs_only_charts_with_my_artists() -> None:
-    taste = Taste({"m": 0.8}, [], {"m": "Mine"})
-    [spec] = popular_specs(ChartDeezer(), taste)
-    assert (spec.name, spec.weight, spec.seeds) == ("Rock", 0.8, ("Mine",))
+def test_popular_specs_only_my_artists_of_the_chart_family() -> None:
+    tracks = [Track("u1", "s", "r", "Rapper", 1), Track("u2", "s", "c", "Corridero", 1)]
+    taste = Taste({"r": 0.8, "c": 0.9}, tracks, {"r": "Rapper", "c": "Corridero"})
+    families = {"u1": "hip hop", "u2": "regional mexicano"}
+    [spec] = popular_specs(ChartDeezer(), taste, families)  # Latin Music no encaja; Rock sin míos
+    assert (spec.name, spec.family, spec.weight, spec.seeds) == ("Rap/Hip Hop", "hip hop", 0.8,
+                                                                ("Rapper",))  # fmt: skip
     assert ("Other", "X") in spec.pairs
 
 
-def test_pick_blocks_no_repeats_forced_first_and_pads_with_favorites() -> None:
-    families = {
-        "taste": [BlockSpec("rock", "taste"), BlockSpec("pop", "taste")],
-        "popular": [BlockSpec("Rock", "popular")],  # mismo género que "rock": no se repite
-        "themes": [BlockSpec("t", "theme")],
-    }
+def spec(name: str, family: str, kind: str = "taste") -> BlockSpec:
+    return BlockSpec(name, kind, family)
+
+
+def test_pick_blocks_limits_and_spreads_families() -> None:
+    sources = {
+        "taste": [spec("corrido", "reg"), spec("sierreno", "reg"), spec("banda", "reg"),
+                  spec("trap", "hh"), spec("rock", "rk")],
+        "popular": [spec("Rock", "rk", "popular")],  # mismo nombre que "rock": no se repite
+        "themes": [spec("t", "mt", "theme")],
+    }  # fmt: skip
     shares = {"taste": 0.5, "popular": 0.3, "themes": 0.2}
-    forced = families["themes"][0]
-    out = pick_blocks(families, shares, 5, random.Random(1), forced)
-    names = [b.name.lower() for b in out]
+    forced = sources["themes"][0]
+    out = pick_blocks(sources, shares, 5, random.Random(1), forced)
+    fams = [b.family for b in out]
     assert out[0] is forced and len(out) == 5
-    assert names.count("rock") == 1 and names.count("t") == 1
-    assert names[-1] == "tus favoritas"
-    assert pick_blocks(families, shares, 5, random.Random(1), forced) == out  # reproducible
+    assert fams.count("reg") == 2  # tope por familia mientras alcanzan las demás
+    assert all(x != y for x, y in zip(fams, fams[1:], strict=False))
+    assert [b.name.lower() for b in out].count("rock") == 1
+    assert pick_blocks(sources, shares, 5, random.Random(1), forced) == out  # reproducible
 
 
-def test_pick_blocks_skips_families_with_zero_share() -> None:
-    families = {"taste": [BlockSpec("rock", "taste")], "themes": [BlockSpec("t", "theme")]}
-    out = pick_blocks(families, {"taste": 1.0, "themes": 0}, 2, random.Random(0))
-    assert [b.name for b in out] == ["rock", "tus favoritas"]
+def test_pick_blocks_relaxes_family_cap_when_needed_and_stops_when_exhausted() -> None:
+    sources = {"taste": [spec("a", "reg"), spec("b", "reg"), spec("c", "reg"), spec("d", "hh")]}
+    out = pick_blocks(sources, {"taste": 1.0}, 6, random.Random(0))
+    assert sorted(b.name for b in out) == ["a", "b", "c", "d"]  # 4 < 6: no hay más géneros
+
+
+def test_pick_blocks_skips_sources_with_zero_share() -> None:
+    sources = {"taste": [spec("rock", "rk")], "themes": [spec("t", "mt", "theme")]}
+    out = pick_blocks(sources, {"taste": 1.0, "themes": 0}, 2, random.Random(0))
+    assert [b.name for b in out] == ["rock"]
+
+
+def test_fetch_block_keeps_only_its_family_and_charts_are_strict() -> None:
+    mine = [Track("m1", "El Gerry", "nv", "Neton Vega", 1), Track("m2", "Alakran", "fe", "Feid", 1)]
+    taste = Taste({"nv": 1.0, "fe": 1.0}, mine, {"nv": "Neton Vega", "fe": "Feid"})
+    corrido, reggaeton = ["corrido tumbado"], ["reggaeton"]
+    index = GenreIndex(None, {"neton vega": corrido, "feid": reggaeton,
+                              "peso pluma": corrido, "bad bunny": reggaeton})  # fmt: skip
+    families = {t.uri: index.family(t.artist, t.name) for t in mine}
+    chart = (("Peso Pluma", "Daño"), ("Bad Bunny", "Dakiti"), ("Desconocido", "Z"))
+    block = BlockSpec("Música Mexicana", "popular", "regional mexicano", pairs=chart)
+    spotify = FakeSpotify({
+        'track:"Daño" artist:"Peso Pluma"': [raw_track("u:dano", "Daño", "Peso Pluma")],
+        'track:"Dakiti" artist:"Bad Bunny"': [raw_track("u:dakiti", "Dakiti", "Bad Bunny")],
+        'track:"Z" artist:"Desconocido"': [raw_track("u:z", "Z", "Desconocido")],
+    })  # fmt: skip
+    safe, disc, _ = fetch_block(block, taste, families, index, None, None,
+                                Resolver(spotify, {}), {}, {}, random.Random(0), set())  # fmt: skip
+    assert [t.name for t in safe] == ["El Gerry"]  # "Alakran" (reggaetón) no entra
+    assert [t.uri for t in disc] == ["u:dano"]  # ni reggaetón ni desconocido del chart

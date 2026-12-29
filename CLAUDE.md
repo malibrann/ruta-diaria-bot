@@ -1,11 +1,10 @@
 # Ruta Diaria Bot
 
-Bot personal que cada mañana arma una playlist en Spotify estilo radio de 2–4 h: bloques de 4–6 canciones, cada uno de un género sorteado (de mis gustos, populares afines o mis temas) y mezclando mis canciones con descubrimientos, separados por episodios cortos de podcast. Corre en GitHub Actions; no depende de que mi laptop esté encendida. Repo público como pieza de portafolio.
+Bot personal que cada mañana arma una playlist en Spotify estilo radio de 2–4 h: bloques de 4–6 canciones, cada uno de un género sorteado (de mis gustos, populares afines o mis temas) y con canciones de una sola familia de género y mezclando mis canciones con descubrimientos, separados por episodios cortos de podcast. Corre en GitHub Actions; no depende de que mi laptop esté encendida. Repo público como pieza de portafolio.
 
 ## Objetivo del producto
 - **Modo radio por defecto:** no elijo canciones; defino una vez la "estación" (duración, proporciones, temas, podcasts) y el bot decide cada día.
 - **Certeza de que me gustará:** todo candidato pasa por un filtro de afinidad con mi perfil.
-- **Ajuste puntual desde el teléfono:** lanzar el workflow manualmente con parámetros "solo por hoy".
 - Sin LLM. Todo determinista y barato.
 
 ## Stack y convenciones
@@ -60,7 +59,7 @@ ruta-diaria-bot/
 ├── pyproject.toml
 ├── src/ruta_diaria/
 │   ├── __main__.py              # entrypoint: python -m ruta_diaria [--dry-run]
-│   ├── settings.py              # carga config.yaml + overrides por env vars
+│   ├── settings.py              # carga config.yaml
 │   ├── clients/
 │   │   ├── spotify.py           # auth (refresh token) + endpoints usados
 │   │   ├── deezer.py
@@ -69,6 +68,7 @@ ruta-diaria-bot/
 │   │   ├── taste.py             # pool "seguras": top tracks, guardadas, recientes
 │   │   ├── discovery.py         # pool "descubrimiento": similares vía Deezer
 │   │   ├── blocks.py            # géneros candidatos, sorteo de bloques y contenido de cada uno
+│   │   ├── genres.py            # familias de género y géneros por artista (con caché)
 │   │   ├── themes.py            # contenido de un tema: semillas (Deezer) + tags (ListenBrainz)
 │   │   ├── resolve.py           # (artista, título) externo → Track de Spotify + IDs de Deezer, con caché
 │   │   └── podcasts.py          # episodios recientes no escuchados
@@ -82,7 +82,7 @@ ruta-diaria-bot/
 │   ├── history.json             # lo que ya sonó (lo commitea el workflow)
 │   ├── uri_cache.json
 │   ├── deezer_ids.json          # caché nombre → ID de artista en Deezer
-│   └── artist_genres.json       # caché artist_id → géneros (ListenBrainz)
+│   └── artist_tags.json         # caché artista → géneros (ListenBrainz)
 ├── tests/
 └── .github/workflows/daily.yml
 ```
@@ -136,11 +136,6 @@ history:
   max_per_artist: 3            # máx. canciones del mismo artista por playlist
 ```
 
-## Overrides "solo por hoy"
-- `workflow_dispatch` con inputs: `theme`, `duration` (objetivo en min), `mode` (`balanced` | `discover` | `comfort`), `dry_run`.
-- El workflow los pasa como env vars `RD_THEME`, `RD_DURATION`, etc.; `settings.py` los aplica sobre `config.yaml`.
-- `mode=discover` → safe 0.35 / discovery 0.65. `mode=comfort` → safe 0.85 / discovery 0.15.
-
 ## Algoritmo diario
 1. **Perfil de gusto:** top artists (3 rangos de tiempo) + top tracks + guardadas → conjunto de artistas "afines" con peso (short_term pesa más).
 2. **Podcasts:** dos tipos.
@@ -148,20 +143,21 @@ history:
    - Descubiertos: `GET /search?type=show` con cada query, filtrar por idioma y `blocklist`, sortear con la seed del día, y tomar un episodio por show de entre `episode_min` y `episode_max`. Shows de `news_queries`: solo el último no escuchado y de menos de `max_age_days` (si no cabe, el show se salta: nada de noticias atrasadas). Shows de `queries` (atemporales): el no escuchado más reciente que quepa, de cualquier fecha.
 3. **Plan** (función pura): elegir cuántos episodios (en el orden sorteado), cuántos bloques y cuántas canciones por bloque (`songs_per_block`). Prioridad: quedar en [`min`, `max`]; luego alternancia perfecta (bloques = episodios + 1); luego acercarse a `target`. Si faltan podcasts, sobran bloques y van seguidos.
 4. **Sorteo de bloques:** por bloque se sortea una familia según `blocks` y dentro de ella un género según su peso, sin repetir género. Familias:
-   - `taste`: géneros de mis artistas top, pesados por afinidad. Spotify devuelve `genres` vacío (verificado dic 2026), así que salen de ListenBrainz `GET /1/metadata/lookup/?artist_name&recording_name&metadata=true&inc=artist tag` con una canción mía del artista: tags con `genre_mbid` de ese artista, top 3 por `count`. Caché en `state/artist_genres.json`. Sin token de LB no hay esta familia.
-   - `popular`: Deezer `/genre` + `/chart/{id}/tracks`; un chart entra solo si tiene artistas míos y pesa por su afinidad.
+   - `taste`: géneros finos de mis artistas top, pesados por afinidad; cada artista cuenta solo en los géneros de su familia. Spotify devuelve `genres` vacío (verificado dic 2026), así que salen de ListenBrainz `GET /1/metadata/lookup/?artist_name&recording_name&metadata=true&inc=artist tag` con una canción del artista: tags con `genre_mbid` de ese artista, top 3 por `count`. Sin token de LB no hay familias ni bloques.
+   - `popular`: Deezer `/genre` + `/chart/{id}/tracks`; un chart entra solo si su género encaja en una familia y tiene artistas míos de esa familia; pesa por su afinidad.
    - `themes`: los de config; `theme_today` va forzado como primer bloque.
-   - Si se agotan, "tus favoritas" (toda mi biblioteca).
-5. **Contenido de cada bloque:** seguras = mis canciones de los artistas del bloque; descubrimiento = Deezer `/related` + `/top` de esos artistas (`taste`), LB Radio por el tag (`taste`, si hay token), el chart (`popular`) o semillas + tags (`themes`), todo resuelto a URIs.
+   - Máx. 2 bloques por familia mientras alcancen las demás; nunca dos seguidos de la misma familia si se puede. Si se acaban los géneros, hay menos bloques (y la playlist queda más corta).
+   - **Familias** (`sources/genres.py`): tabla fija de palabras clave que agrupa géneros finos (regional mexicano, urbano latino, hip hop, rock, metal…). Cada artista toma la familia de su género principal según ListenBrainz (`/1/metadata/lookup/`, tags con `genre_mbid`, caché por nombre en `state/artist_tags.json`, máx. 400 consultas nuevas por corrida). Un chart de Deezer con nombre ambiguo ("Latin Music") no entra.
+5. **Contenido de cada bloque** (solo canciones de la familia del bloque): seguras = mis canciones de esa familia; descubrimiento = Deezer `/related` + `/top` de esos artistas (`taste`), LB Radio por el tag (`taste`, si hay token), el chart (`popular`) o semillas + tags (`themes`), todo resuelto a URIs. Un artista sin géneros conocidos se acepta si viene de similares, LB Radio o un tema (fuentes ya específicas), pero no del chart (género amplio de Deezer).
    **Scoring** (función pura): +afinidad si el artista está en mi perfil o es similar a uno de él; −penalización si sonó en los últimos `no_repeat_days`. Aleatoriedad con seed = fecha.
-   **Llenado:** `round(n · safe)` seguras y el resto descubrimiento; si un pool no alcanza completa el otro y luego mi biblioteca. Sin repetir URI y con `max_per_artist` en toda la playlist.
+   **Llenado:** `round(n · safe)` seguras y el resto descubrimiento; si un pool no alcanza completa el otro (el bloque puede quedar corto). Sin repetir URI y con `max_per_artist` en toda la playlist.
 6. **Armado:** bloques con los episodios repartidos en los huecos: empieza y termina con canciones, nunca dos episodios seguidos, nunca el mismo artista consecutivo dentro de un bloque. Los fijos al final.
 7. **Escritura:** `PUT /playlists/{id}/items` (más de 100 URIs: resto con `POST`). Descripción: fecha + géneros de los bloques.
 8. **Historial:** agregar las URIs a `state/history.json` con la fecha; podar las entradas de más de 30 días.
 9. **`--dry-run`:** imprime la playlist (orden, duración, origen de cada item) sin escribir en Spotify ni en el historial.
 
 ## GitHub Actions (`.github/workflows/daily.yml`)
-- Triggers: `schedule: - cron: "17 4 * * *"` (22:17 CDMX, arma la playlist del día siguiente; GitHub retrasa el cron horas, así que de noche queda lista igual) + `workflow_dispatch` con los inputs de arriba.
+- Triggers: `schedule: - cron: "17 4 * * *"` (22:17 CDMX, arma la playlist del día siguiente; GitHub retrasa el cron horas, así que de noche queda lista igual) + `workflow_dispatch` (sin inputs; para correrlo a mano).
 - `permissions: contents: write`, para commitear `state/`.
 - Pasos: checkout → setup-python con cache de pip → install → `python -m ruta_diaria` → commit de `state/` si hubo cambios (autor `github-actions[bot]`). El commit diario además evita que GitHub desactive el cron por 60 días sin actividad.
 - Secrets: `SPOTIFY_CLIENT_ID`, `SPOTIFY_CLIENT_SECRET`, `SPOTIFY_REFRESH_TOKEN`, `LISTENBRAINZ_TOKEN` (opcional).
@@ -173,16 +169,16 @@ history:
 3. **Podcasts + intercalado.**
 4. **Deezer + ListenBrainz:** pool de descubrimiento, temas, caché de URIs.
 5. **Historial + Actions:** anti-repetición, workflow con cron y commit de estado.
-6. **Overrides + pulido:** inputs de `workflow_dispatch`, README con diagrama, badge del workflow y capturas.
+6. **README:** diagrama, badge del workflow, capturas y re-autorización de Spotify cada ~6 meses.
 
 ## Tests mínimos
 - `builder`: el plan queda en el rango y alterna cuando hay podcasts; el armado empieza/acaba con canciones y nunca pone dos episodios seguidos; el llenado de bloque respeta mezcla, tope por artista y fallback.
 - `blocks`: sorteo sin repetir género, `theme_today` primero, reproducible con la seed.
 - `scoring`: penalización por historial, tope por artista, reproducibilidad con la misma seed.
-- `settings`: los overrides por env vars pisan al config.
+- `genres`: asignación de familias (casos ambiguos) y caché/presupuesto del índice.
 - Clientes probados con respuestas mockeadas (`respx`); nada de llamadas reales en CI.
 
 ## Fuera de alcance (por ahora)
 - LLM como DJ o para interpretar peticiones libres.
 - Audio propio (TTS); Spotify no permite subirlo a playlists.
-- UI web propia; el control desde el teléfono se hace con GitHub Mobile.
+- UI web propia y ajustes "solo por hoy" desde el teléfono: es una radio, se configura una vez en `config.yaml`.
