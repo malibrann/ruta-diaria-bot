@@ -1,27 +1,79 @@
-"""Llenado por duración e intercalado (puros)."""
+"""Plan del día, llenado de bloques y armado final (puros)."""
+
+from collections import Counter
+from dataclasses import dataclass
 
 from ruta_diaria.models import Candidate, Episode
-from ruta_diaria.scoring import cap_per_artist
+
+MAX_BLOCKS = 16
 
 
-def fill_mix(
-    pools: list[tuple[list[Candidate], float]], min_ms: int, max_ms: int, max_per_artist: int
+@dataclass(frozen=True)
+class Plan:
+    episodes: list[Episode]  # los que entran, en orden
+    blocks: int  # bloques de canciones (siempre uno más que episodios, o más si faltan)
+    songs_per_block: int
+
+
+def plan_layout(
+    episodes: list[Episode],
+    avg_song_ms: int,
+    lo_ms: int,
+    target_ms: int,
+    hi_ms: int,
+    songs_range: tuple[int, int],
+) -> Plan:
+    """Elige cuántos episodios (en el orden dado), bloques y canciones por bloque.
+
+    Prioridad: quedar en [lo, hi]; luego alternancia perfecta (bloques = episodios + 1,
+    los bloques de más van seguidos sin podcast); luego acercarse al objetivo.
+    """
+    best: tuple[tuple, Plan] | None = None
+    podcast_ms = 0
+    for k in range(len(episodes) + 1):
+        if k:
+            podcast_ms += episodes[k - 1].duration_ms
+        for n in range(k + 1, MAX_BLOCKS + 1):
+            for s in range(songs_range[0], songs_range[1] + 1):
+                total = podcast_ms + n * s * avg_song_ms
+                key = (not lo_ms <= total <= hi_ms, n - k - 1, abs(total - target_ms))
+                if best is None or key < best[0]:
+                    best = (key, Plan(episodes[:k], n, s))
+    assert best is not None
+    return best[1]
+
+
+def fill_block(
+    safe: list[Candidate],
+    discovery: list[Candidate],
+    fallback: list[Candidate],
+    n: int,
+    safe_share: float,
+    taken: list[Candidate],
+    max_per_artist: int,
 ) -> list[Candidate]:
-    """Llena cada pool con su proporción de [min_ms, max_ms]; el último pool (el seguro,
-    el más grande) completa lo que falte. Tope por artista y sin repetir URI entre pools."""
-    chosen: list[Candidate] = []
-    for i, (cands, share) in enumerate(pools):
-        used_ms = sum(c.track.duration_ms for c in chosen)
-        if i == len(pools) - 1:
-            lo, hi = min_ms - used_ms, max_ms - used_ms
-        else:
-            lo, hi = int(min_ms * share), int(max_ms * share)
-        uris = {c.track.uri for c in chosen}
-        fresh = [c for c in cands if c.track.uri not in uris]
-        # cap_per_artist conserva el orden: lo ya elegido entra primero y cuenta para el tope.
-        allowed = cap_per_artist(chosen + fresh, max_per_artist)[len(chosen) :]
-        chosen += fill_duration(allowed, lo, hi)
-    return chosen
+    """n canciones: la parte segura según `safe_share`, el resto de descubrimiento; si un
+    pool no alcanza, completa el otro y al final `fallback`. Sin repetir URI de `taken`
+    y con tope por artista contando lo ya elegido en toda la playlist."""
+    used = {c.track.uri for c in taken}
+    counts = Counter(c.track.artist_id for c in taken)
+    out: list[Candidate] = []
+
+    def take(cands: list[Candidate], limit: int) -> None:
+        for c in cands:
+            if len(out) >= limit:
+                return
+            if c.track.uri in used or counts[c.track.artist_id] >= max_per_artist:
+                continue
+            out.append(c)
+            used.add(c.track.uri)
+            counts[c.track.artist_id] += 1
+
+    take(safe, round(n * safe_share))
+    take(discovery, n)
+    take(safe, n)
+    take(fallback, n)
+    return out
 
 
 def spread_artists(songs: list[Candidate]) -> list[Candidate]:
@@ -34,20 +86,20 @@ def spread_artists(songs: list[Candidate]) -> list[Candidate]:
     return out
 
 
-def interleave(
-    songs: list[Candidate], episodes: list[Episode], songs_per_block: int
-) -> list[Candidate | Episode]:
-    """Bloques de canciones separados por un episodio; nunca dos episodios seguidos.
-    Si hay pocas canciones, los bloques se achican para que todos los episodios queden separados."""
-    songs = spread_artists(songs)
-    episodes = episodes[: max(len(songs), 1)]  # sin canciones que los separen, sobra el resto
-    if episodes:
-        songs_per_block = max(1, min(songs_per_block, len(songs) // len(episodes)))
+def assemble(blocks: list[list[Candidate]], episodes: list[Episode]) -> list[Candidate | Episode]:
+    """Bloques con los episodios repartidos en los huecos entre ellos: empieza y termina
+    con canciones y nunca hay dos episodios seguidos. Bloques vacíos se ignoran."""
+    blocks = [b for b in blocks if b]
+    gaps = len(blocks) - 1
+    episodes = episodes[: max(gaps, 0)]
+    # Hueco i (tras el bloque i) lleva episodio si cae en el reparto uniforme.
+    slots = {round((j + 1) * len(blocks) / (len(episodes) + 1)) - 1 for j in range(len(episodes))}
     out: list[Candidate | Episode] = []
-    for i, ep in enumerate(episodes):
-        out += songs[i * songs_per_block : (i + 1) * songs_per_block]
-        out.append(ep)
-    out += songs[len(episodes) * songs_per_block :]
+    pending = iter(episodes)
+    for i, block in enumerate(blocks):
+        out += spread_artists(block)
+        if i in slots:
+            out.append(next(pending))
     return out
 
 
@@ -68,30 +120,3 @@ def append_extras(
             out[-2], out[-1] = out[-1], out[-2]
         out.append(ep)
     return out
-
-
-def podcast_cap(duration_max_ms: int, tolerance_ms: int) -> int:
-    """Tope de podcasts descubiertos: la música debe poder igualarlos sin pasar duration_max."""
-    return (duration_max_ms - 2 * tolerance_ms) // 2
-
-
-def music_window(
-    podcast_ms: int, duration_min_ms: int, duration_max_ms: int, tolerance_ms: int
-) -> tuple[int, int]:
-    """(mín, máx) de música: completar duration_min y nunca menos música que podcast."""
-    lo = max(duration_min_ms - podcast_ms, podcast_ms)
-    return lo, min(lo + 2 * tolerance_ms, duration_max_ms - podcast_ms)
-
-
-def fill_duration(cands: list[Candidate], min_ms: int, max_ms: int) -> list[Candidate]:
-    """Greedy en el orden dado: toma cada canción que quepa sin pasarse de max_ms,
-    y para en cuanto alcanza min_ms. Si no hay material suficiente, queda corta."""
-    chosen: list[Candidate] = []
-    total = 0
-    for c in cands:
-        if total >= min_ms:
-            break
-        if total + c.track.duration_ms <= max_ms:
-            chosen.append(c)
-            total += c.track.duration_ms
-    return chosen

@@ -2,28 +2,37 @@ timezone: America/Mexico_City
 playlist_name: "Mi Ruta Diaria"
 playlist_id: "0PfIid083tSRzoXfWoE2z0"   # si es null, el bot la crea y loguea el ID para fijarlo aquí
 
-duration_min: 50               # música + podcasts descubiertos (los fijos van aparte)
-duration_max: 90               # nunca más; la música siempre >= podcasts descubiertos
-podcast_min: 20                # podcasts descubiertos: al menos esto, hasta (max − 2·tol)/2
-tolerance_min: 3
+duration:                      # minutos, sin contar los podcasts fijos (van al final)
+  min: 120
+  target: 180                  # se acerca a esto según lo que encuentre
+  max: 240
 
-mix:                           # proporciones dentro del bloque de música
-  safe: 0.6                    # de mis gustos (completa lo que falte)
-  discovery: 0.25              # similares que no he escuchado
-  theme: 0.15                  # tema del día
+mix:                           # proporciones dentro de cada bloque de canciones
+  safe: 0.6                    # de mis gustos
+  discovery: 0.4               # similares / populares / del tema que no he escuchado
+
+blocks:                        # de dónde sale el género de cada bloque (se sortea)
+  taste: 0.5                   # géneros de mis artistas top
+  popular: 0.3                 # charts de Deezer con artistas míos
+  themes: 0.2                  # los temas de abajo
 
 layout:
-  songs_per_block: 4           # canciones entre episodios
+  songs_per_block: [4, 6]      # canciones → 1 podcast → canciones → …; empieza y acaba con canciones
 
 podcasts:
   max_age_days: 7              # ignorar episodios más viejos
+  episode_min: 4               # los descubiertos van entre bloques: cortos
+  episode_max: 20
   pinned:                      # si hay episodio nuevo, va al final, sin contar en la duración
     - id: 5Wik1DfA7kLiqRP9wNwFap
       name: CREATIVO
   language: es
-  queries:                     # búsquedas para descubrir episodios que llenen podcast_min
+  queries:                     # búsquedas para descubrir episodios cortos entre bloques
     - noticias
     - resumen de noticias
+    - noticias en 5 minutos
+    - cápsulas
+    - tecnología
     - ciencia
     - historia
     - biología
@@ -43,9 +52,8 @@ themes:                        # tema = artistas semilla (Deezer) + tags opciona
   rock_2000s:
     tags: [rock, 2000s]
     seeds: [The Killers, The Strokes, Arctic Monkeys]
-theme_rotation: random         # random | sequential
-theme_today: null              # forzar un tema
+theme_today: null              # forzar un tema como primer bloque
 
 history:
   no_repeat_days: 7            # no repetir canción en N días
-  max_per_artist: 2            # máx. canciones del mismo artista por playlist
+  max_per_artist: 3            # máx. canciones del mismo artista por playlist

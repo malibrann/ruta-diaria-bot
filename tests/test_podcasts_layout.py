@@ -1,13 +1,14 @@
 from datetime import date
 
-from ruta_diaria.builder import append_extras, interleave
+import pytest
+
+from ruta_diaria.builder import append_extras, assemble, fill_block, plan_layout
 from ruta_diaria.models import Candidate, Episode, Track
 from ruta_diaria.sources.podcasts import (
     filter_shows,
     fits,
     latest_unplayed,
     parse_episode,
-    pick_episodes,
 )
 
 MIN = 60_000
@@ -19,8 +20,8 @@ def ep(name: str, minutes: float = 10, day: int = 9, played: bool = False) -> Ep
                    date(2026, 12, day), played)  # fmt: skip
 
 
-def song(uri: str, artist: str) -> Candidate:
-    return Candidate(Track(uri, uri, artist, artist, 3 * MIN), "safe", 0.0)
+def song(uri: str, artist: str, source: str = "safe") -> Candidate:
+    return Candidate(Track(uri, uri, artist, artist, 3 * MIN), source, 0.0)
 
 
 # --- podcasts ---
@@ -40,20 +41,11 @@ def test_latest_unplayed_skips_played_and_old() -> None:
     assert latest_unplayed([ep("old", day=1)], TODAY, 3) is None
 
 
-def test_pick_episodes_fills_budget_in_order() -> None:
-    chosen = pick_episodes([ep("a", 12), ep("b", 35), ep("c", 8)], 20 * MIN, 42 * MIN)
-    assert [e.name for e in chosen] == ["a", "c"]
-
-
-def test_pick_episodes_never_exceeds_budget() -> None:
-    assert pick_episodes([ep("long", 90)], 20 * MIN, 42 * MIN) == []
-
-
 def test_fits_duration_window() -> None:
-    assert fits(ep("ok", 15), 23 * MIN)
-    assert not fits(ep("long", 90), 23 * MIN)
-    assert not fits(ep("trailer", 1), 23 * MIN)
-    assert not fits(None, 23 * MIN)
+    assert fits(ep("ok", 15), 4 * MIN, 20 * MIN)
+    assert not fits(ep("long", 45), 4 * MIN, 20 * MIN)
+    assert not fits(ep("trailer", 2), 4 * MIN, 20 * MIN)
+    assert not fits(None, 4 * MIN, 20 * MIN)
 
 
 def test_filter_shows_language_blocklist_dedupe_and_exclusions() -> None:
@@ -74,22 +66,67 @@ def kinds(items: list) -> str:
     return "".join("E" if isinstance(i, Episode) else "S" for i in items)
 
 
-def test_interleave_blocks() -> None:
-    songs = [song(f"s{i}", f"a{i}") for i in range(10)]
-    out = interleave(songs, [ep("x"), ep("y")], 4)
-    assert kinds(out) == "SSSSESSSSESS"
+def blocks_of(sizes: list[int]) -> list[list[Candidate]]:
+    n = iter(range(100))
+    return [[song(f"s{i}", f"a{i}") for i in (next(n) for _ in range(k))] for k in sizes]
 
 
-def test_interleave_never_two_episodes_in_a_row() -> None:
-    songs = [song(f"s{i}", f"a{i}") for i in range(3)]
-    assert "EE" not in kinds(interleave(songs, [ep("x"), ep("y"), ep("z")], 4))
-    assert kinds(interleave([], [ep("x"), ep("y")], 4)) == "E"
+def test_assemble_alternates_and_starts_and_ends_with_songs() -> None:
+    out = assemble(blocks_of([2, 2, 2]), [ep("x"), ep("y")])
+    assert kinds(out) == "SSESSESS"
 
 
-def test_interleave_avoids_same_artist_consecutive() -> None:
-    songs = [song("1", "a"), song("2", "a"), song("3", "b"), song("4", "c")]
-    artists = [c.track.artist_id for c in interleave(songs, [], 4)]
+def test_assemble_spreads_episodes_when_there_are_extra_blocks() -> None:
+    out = assemble(blocks_of([1, 1, 1, 1, 1]), [ep("x"), ep("y")])
+    assert kinds(out)[0] == kinds(out)[-1] == "S"
+    assert "EE" not in kinds(out) and kinds(out).count("E") == 2
+
+
+def test_assemble_never_more_episodes_than_gaps() -> None:
+    assert kinds(assemble(blocks_of([2]), [ep("x")])) == "SS"
+    assert kinds(assemble(blocks_of([2, 0, 2]), [ep("x"), ep("y")])) == "SSESS"  # vacío no cuenta
+
+
+def test_assemble_avoids_same_artist_consecutive_within_block() -> None:
+    block = [song("1", "a"), song("2", "a"), song("3", "b"), song("4", "c")]
+    artists = [c.track.artist_id for c in assemble([block], [])]
     assert all(x != y for x, y in zip(artists, artists[1:], strict=False))
+
+
+# --- plan del día ---
+
+
+@pytest.mark.parametrize("n_eps", [0, 2, 6, 15])
+def test_plan_stays_in_range_and_alternates_when_possible(n_eps: int) -> None:
+    eps = [ep(f"e{i}", 10) for i in range(n_eps)]
+    plan = plan_layout(eps, int(3.3 * MIN), 120 * MIN, 180 * MIN, 240 * MIN, (4, 6))
+    total = sum(e.duration_ms for e in plan.episodes)
+    total += plan.blocks * plan.songs_per_block * int(3.3 * MIN)
+    assert 120 * MIN <= total <= 240 * MIN
+    assert 4 <= plan.songs_per_block <= 6
+    assert plan.blocks >= len(plan.episodes) + 1
+    if n_eps >= 6:  # con podcasts de sobra: alternancia perfecta y cerca de 3 h
+        assert plan.blocks == len(plan.episodes) + 1
+        assert abs(total - 180 * MIN) <= 15 * MIN
+
+
+# --- llenado de bloque ---
+
+
+def test_fill_block_mixes_safe_and_discovery() -> None:
+    safe = [song(f"s{i}", f"sa{i}") for i in range(10)]
+    disc = [song(f"d{i}", f"da{i}", "discovery") for i in range(10)]
+    out = fill_block(safe, disc, [], 5, 0.6, [], 3)
+    assert [c.source for c in out].count("safe") == 3 and len(out) == 5
+
+
+def test_fill_block_falls_back_and_respects_playlist_wide_rules() -> None:
+    taken = [song("s0", "x"), song("t", "x")]
+    safe = [song("s0", "a"), song("s1", "x")]  # s0 ya está; x ya llegó a su tope de 2
+    disc: list[Candidate] = []
+    fallback = [song(f"f{i}", f"fa{i}") for i in range(5)]
+    out = fill_block(safe, disc, fallback, 4, 0.6, taken, 2)
+    assert [c.track.uri for c in out] == ["f0", "f1", "f2", "f3"]
 
 
 def test_append_extras_goes_last_without_two_episodes_in_a_row() -> None:

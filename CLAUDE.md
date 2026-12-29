@@ -1,6 +1,6 @@
 # Ruta Diaria Bot
 
-Bot personal que cada mañana arma una playlist en Spotify estilo radio: música (de mis gustos + descubrimientos + un tema del día) intercalada con episodios de podcast, con una duración objetivo. Corre en GitHub Actions; no depende de que mi laptop esté encendida. Repo público como pieza de portafolio.
+Bot personal que cada mañana arma una playlist en Spotify estilo radio de 2–4 h: bloques de 4–6 canciones, cada uno de un género sorteado (de mis gustos, populares afines o mis temas) y mezclando mis canciones con descubrimientos, separados por episodios cortos de podcast. Corre en GitHub Actions; no depende de que mi laptop esté encendida. Repo público como pieza de portafolio.
 
 ## Objetivo del producto
 - **Modo radio por defecto:** no elijo canciones; defino una vez la "estación" (duración, proporciones, temas, podcasts) y el bot decide cada día.
@@ -67,11 +67,12 @@ ruta-diaria-bot/
 │   ├── sources/
 │   │   ├── taste.py             # pool "seguras": top tracks, guardadas, recientes
 │   │   ├── discovery.py         # pool "descubrimiento": similares vía Deezer
-│   │   ├── themes.py            # pool del tema del día: semillas (Deezer) + tags (ListenBrainz)
+│   │   ├── blocks.py            # géneros candidatos, sorteo de bloques y contenido de cada uno
+│   │   ├── themes.py            # contenido de un tema: semillas (Deezer) + tags (ListenBrainz)
 │   │   ├── resolve.py           # (artista, título) externo → Track de Spotify + IDs de Deezer, con caché
 │   │   └── podcasts.py          # episodios recientes no escuchados
 │   ├── scoring.py               # afinidad + penalización por repetición
-│   ├── builder.py               # llenado por duración + intercalado
+│   ├── builder.py               # plan del día, llenado de bloques y armado
 │   ├── history.py               # lee/escribe state/history.json
 │   └── models.py                # dataclasses Track, Episode, Candidate
 ├── scripts/
@@ -90,22 +91,28 @@ timezone: America/Mexico_City
 playlist_name: "Mi Ruta Diaria"
 playlist_id: null              # si es null, el bot la crea y loguea el ID para fijarlo aquí
 
-duration_min: 50               # música + podcasts descubiertos (los fijos van aparte)
-duration_max: 90
-podcast_min: 20                # podcasts descubiertos: al menos esto, hasta (max − 2·tol)/2
-tolerance_min: 3
+duration:                      # minutos, sin contar los podcasts fijos
+  min: 120
+  target: 180                  # se acerca a esto según lo que encuentre
+  max: 240
 
-mix:                           # proporciones dentro del bloque de música
+mix:                           # proporciones dentro de cada bloque de canciones
   safe: 0.6                    # de mis gustos
-  discovery: 0.25              # similares que no he escuchado
-  theme: 0.15                  # tema del día
+  discovery: 0.4               # similares / populares / del tema
+
+blocks:                        # familia de donde se sortea el género de cada bloque
+  taste: 0.5                   # géneros de mis artistas top (Spotify)
+  popular: 0.3                 # charts de Deezer por género con artistas míos
+  themes: 0.2                  # los temas de abajo
 
 layout:
-  songs_per_block: 4           # canciones entre episodios
+  songs_per_block: [4, 6]
 
 podcasts:
   max_age_days: 7              # ignorar episodios más viejos
-  pinned:                      # si hay episodio nuevo, va al final, SIN contar en duration_min
+  episode_min: 4               # descubiertos: cortos, van entre bloques
+  episode_max: 20
+  pinned:                      # si hay episodio nuevo, va al final, SIN contar en la duración
     - id: <spotify_show_id>
       name: CREATIVO
   language: es
@@ -119,32 +126,34 @@ themes:                        # tema = artistas semilla (Deezer) + tags opciona
   rock_2000s:
     tags: [rock, 2000s]
     seeds: [Artista1, Artista2]
-theme_rotation: random         # random | sequential
-theme_today: null              # forzar un tema
+theme_today: null              # forzar un tema como primer bloque
 
 history:
   no_repeat_days: 7            # no repetir canción en N días
-  max_per_artist: 2            # máx. canciones del mismo artista por playlist
+  max_per_artist: 3            # máx. canciones del mismo artista por playlist
 ```
 
 ## Overrides "solo por hoy"
-- `workflow_dispatch` con inputs: `theme`, `duration_min`, `podcast_min`, `mode` (`balanced` | `discover` | `comfort`), `dry_run`.
-- El workflow los pasa como env vars `RD_THEME`, `RD_DURATION_MIN`, etc.; `settings.py` los aplica sobre `config.yaml`.
-- `mode=discover` → safe 0.3 / discovery 0.55 / theme 0.15. `mode=comfort` → safe 0.85 / discovery 0.05 / theme 0.10.
+- `workflow_dispatch` con inputs: `theme`, `duration` (objetivo en min), `mode` (`balanced` | `discover` | `comfort`), `dry_run`.
+- El workflow los pasa como env vars `RD_THEME`, `RD_DURATION`, etc.; `settings.py` los aplica sobre `config.yaml`.
+- `mode=discover` → safe 0.35 / discovery 0.65. `mode=comfort` → safe 0.85 / discovery 0.15.
 
 ## Algoritmo diario
 1. **Perfil de gusto:** top artists (3 rangos de tiempo) + top tracks + guardadas → conjunto de artistas "afines" con peso (short_term pesa más).
-2. **Pools de candidatos:**
-   - `safe`: top tracks, guardadas, recientes y el contenido de mis playlists propias reproducidas recientemente (las ajenas dan 404; se excluye la del bot).
-   - `discovery`: mis top artists → Deezer `/artist/{id}/related` → `/artist/{id}/top` de cada similar → resolver a URI → excluir canciones ya en mi biblioteca o en el historial.
-   - `theme`: semillas → Deezer `/related` + `/top` (o `/radio`); si hay tags y token, sumar las pistas de LB Radio → resolver a URI.
-3. **Scoring** (función pura): +afinidad si el artista está en mi perfil o es similar a uno de él (según `/related` de Deezer); −penalización si sonó en los últimos `no_repeat_days`; descartar si excede `max_per_artist`. Aleatoriedad controlada con seed = fecha, para que un mismo día sea reproducible.
-4. **Podcasts:** dos tipos.
-   - `pinned`: el episodio más reciente no `fully_played` y de menos de `max_age_days` se agrega al final, sin importar su duración ni contar en `duration_min` (ej. 50 min + CREATIVO).
-   - Descubiertos: `GET /search?type=show` con cada query, filtrar por idioma y `blocklist`, sortear con la seed del día, y tomar solo el último episodio no escuchado de cada show si dura entre 3 min y el tope (si no cabe, el show se salta: nada de noticias atrasadas). Llenar `podcast_min` greedy sin exceder el tope. Nunca se aceptan episodios que excedan el presupuesto.
-5. **Llenado de música:** con P = podcasts descubiertos, música ∈ [max(`duration_min` − P, P), +2·tol] y nunca más de `duration_max` − P; así el total queda en 50–90 min y nunca hay más podcast que música. Repartir por `mix` y llenar cada pool en forma greedy por score hasta el tiempo objetivo ± tolerancia.
-6. **Intercalado:** `songs_per_block` canciones → 1 episodio → … ; nunca dos episodios seguidos; nunca el mismo artista consecutivo.
-7. **Escritura:** `PUT /playlists/{id}/items` con todas las URIs (reemplaza). Actualizar la descripción con fecha y tema del día.
+2. **Podcasts:** dos tipos.
+   - `pinned`: el episodio más reciente no `fully_played` y de menos de `max_age_days` va al final, sin importar su duración ni contar en `duration` (ej. 3 h + CREATIVO).
+   - Descubiertos: `GET /search?type=show` con cada query, filtrar por idioma y `blocklist`, sortear con la seed del día, y tomar solo el último episodio no escuchado de cada show si dura entre `episode_min` y `episode_max` (si no, el show se salta: nada de noticias atrasadas).
+3. **Plan** (función pura): elegir cuántos episodios (en el orden sorteado), cuántos bloques y cuántas canciones por bloque (`songs_per_block`). Prioridad: quedar en [`min`, `max`]; luego alternancia perfecta (bloques = episodios + 1); luego acercarse a `target`. Si faltan podcasts, sobran bloques y van seguidos.
+4. **Sorteo de bloques:** por bloque se sortea una familia según `blocks` y dentro de ella un género según su peso, sin repetir género. Familias:
+   - `taste`: géneros (`genres` de Spotify) de mis artistas top, pesados por afinidad.
+   - `popular`: Deezer `/genre` + `/chart/{id}/tracks`; un chart entra solo si tiene artistas míos y pesa por su afinidad.
+   - `themes`: los de config; `theme_today` va forzado como primer bloque.
+   - Si se agotan, "tus favoritas" (toda mi biblioteca).
+5. **Contenido de cada bloque:** seguras = mis canciones de los artistas del bloque; descubrimiento = Deezer `/related` + `/top` de esos artistas (`taste`), LB Radio por el tag (`taste`, si hay token), el chart (`popular`) o semillas + tags (`themes`), todo resuelto a URIs.
+   **Scoring** (función pura): +afinidad si el artista está en mi perfil o es similar a uno de él; −penalización si sonó en los últimos `no_repeat_days`. Aleatoriedad con seed = fecha.
+   **Llenado:** `round(n · safe)` seguras y el resto descubrimiento; si un pool no alcanza completa el otro y luego mi biblioteca. Sin repetir URI y con `max_per_artist` en toda la playlist.
+6. **Armado:** bloques con los episodios repartidos en los huecos: empieza y termina con canciones, nunca dos episodios seguidos, nunca el mismo artista consecutivo dentro de un bloque. Los fijos al final.
+7. **Escritura:** `PUT /playlists/{id}/items` (más de 100 URIs: resto con `POST`). Descripción: fecha + géneros de los bloques.
 8. **Historial:** agregar las URIs a `state/history.json` con la fecha; podar las entradas de más de 30 días.
 9. **`--dry-run`:** imprime la playlist (orden, duración, origen de cada item) sin escribir en Spotify ni en el historial.
 
@@ -164,7 +173,8 @@ history:
 6. **Overrides + pulido:** inputs de `workflow_dispatch`, README con diagrama, badge del workflow y capturas.
 
 ## Tests mínimos
-- `builder`: el llenado respeta la duración ± tolerancia; el intercalado cumple sus reglas; caso de episodio más largo que el presupuesto.
+- `builder`: el plan queda en el rango y alterna cuando hay podcasts; el armado empieza/acaba con canciones y nunca pone dos episodios seguidos; el llenado de bloque respeta mezcla, tope por artista y fallback.
+- `blocks`: sorteo sin repetir género, `theme_today` primero, reproducible con la seed.
 - `scoring`: penalización por historial, tope por artista, reproducibilidad con la misma seed.
 - `settings`: los overrides por env vars pisan al config.
 - Clientes probados con respuestas mockeadas (`respx`); nada de llamadas reales en CI.

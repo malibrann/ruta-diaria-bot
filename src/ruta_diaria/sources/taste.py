@@ -2,7 +2,7 @@
 
 import logging
 from collections import defaultdict
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 import httpx
 
@@ -65,6 +65,7 @@ class Taste:
     profile: dict[str, float]  # artist_id → afinidad [0, 1]
     tracks: list[Track]  # pool seguro
     names: dict[str, str]  # artist_id → nombre (las fuentes externas usan nombres)
+    genres: dict[str, list[str]] = field(default_factory=dict)  # artist_id → géneros (Spotify)
 
     def top_artists(self, n: int) -> list[tuple[str, float]]:
         """(nombre, afinidad) de los n artistas más afines."""
@@ -88,4 +89,9 @@ def fetch_taste(spotify: SpotifyClient, exclude_playlist: str | None = None) -> 
     tracks = dedupe([t for t in map(parse_track, raw) if t])
     names = {t.artist_id: t.artist for t in tracks}
     names |= {a["id"]: a["name"] for artists in top_artists.values() for a in artists}
-    return Taste(build_profile(top_artists, tracks), tracks, names)
+    genres = {a["id"]: a.get("genres") or [] for arts in top_artists.values() for a in arts}
+    if not any(genres.values()):
+        log.warning(
+            "Spotify no devolvió géneros de artistas; solo habrá bloques populares y temas."
+        )
+    return Taste(build_profile(top_artists, tracks), tracks, names, genres)

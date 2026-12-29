@@ -7,9 +7,8 @@ from ruta_diaria.models import Track
 from ruta_diaria.sources.resolve import Resolver, deezer_artist_id, normalize
 from ruta_diaria.sources.taste import Taste
 
-SEED_POOL = 10  # de mis N artistas más afines...
-SEEDS_PER_DAY = 5  # ...se sortean estos como semillas
-SIMILAR_PER_SEED = 4
+SEEDS_PER_BLOCK = 2  # semillas sorteadas por bloque (cada una cuesta varias llamadas)
+SIMILAR_PER_SEED = 3
 TRACKS_PER_ARTIST = 2  # sorteadas entre su top 5
 
 
@@ -19,15 +18,16 @@ def fetch_discovery(
     artist_ids: dict[str, int | None],
     taste: Taste,
     rng: random.Random,
+    seeds: list[tuple[str, float]],
     exclude_uris: set[str] = frozenset(),
 ) -> tuple[list[Track], dict[str, float]]:
     """Devuelve (tracks, afinidad por artist_id). Deezer no da un "match" numérico:
     la afinidad es la de la semilla, decreciente según el orden en /related.
+    `seeds`: (nombre, afinidad) de mis artistas de donde partir; se sortean algunos.
     Excluye canciones de mi biblioteca y `exclude_uris` (historial reciente)."""
     known_artists = {normalize(n) for n in taste.names.values()}
     known_uris = {t.uri for t in taste.tracks} | exclude_uris
-    seeds = taste.top_artists(SEED_POOL)
-    seeds = rng.sample(seeds, min(SEEDS_PER_DAY, len(seeds)))
+    seeds = rng.sample(seeds, min(SEEDS_PER_BLOCK, len(seeds)))
 
     tracks: list[Track] = []
     affinity: dict[str, float] = {}

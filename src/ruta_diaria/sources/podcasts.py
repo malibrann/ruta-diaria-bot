@@ -1,4 +1,4 @@
-"""Podcasts: fijos (van aparte, sin contar en la duración) y descubiertos por búsqueda."""
+"""Podcasts: fijos (al final, fuera de la duración) y descubiertos cortos (entre bloques)."""
 
 import random
 from datetime import date
@@ -6,8 +6,7 @@ from datetime import date
 from ruta_diaria.clients.spotify import SpotifyClient
 from ruta_diaria.models import Episode
 
-MIN_EPISODE_MS = 3 * 60_000  # debajo de esto suelen ser trailers o avisos
-MAX_DISCOVERED_SHOWS = 8  # shows a revisar por día (una llamada a la API cada uno)
+MAX_DISCOVERED_SHOWS = 25  # shows a revisar por día (una llamada a la API cada uno)
 
 
 def parse_episode(raw: dict | None, show: str) -> Episode | None:
@@ -31,8 +30,8 @@ def latest_unplayed(episodes: list[Episode], today: date, max_age_days: int) -> 
     return max(fresh, key=lambda e: e.release_date, default=None)
 
 
-def fits(ep: Episode | None, max_ms: int) -> bool:
-    return ep is not None and MIN_EPISODE_MS <= ep.duration_ms <= max_ms
+def fits(ep: Episode | None, min_ms: int, max_ms: int) -> bool:
+    return ep is not None and min_ms <= ep.duration_ms <= max_ms
 
 
 def filter_shows(
@@ -50,19 +49,6 @@ def filter_shows(
         seen.add(show["id"])
         out.append(show)
     return out
-
-
-def pick_episodes(candidates: list[Episode], min_ms: int, max_ms: int) -> list[Episode]:
-    """Greedy en el orden dado: hasta alcanzar min_ms sin pasarse de max_ms."""
-    chosen: list[Episode] = []
-    total = 0
-    for ep in candidates:
-        if total >= min_ms:
-            break
-        if total + ep.duration_ms <= max_ms:
-            chosen.append(ep)
-            total += ep.duration_ms
-    return chosen
 
 
 def fetch_pinned(
@@ -85,10 +71,10 @@ def fetch_discovered(
     spotify: SpotifyClient,
     cfg: dict,
     today: date,
-    max_ms: int,
     rng: random.Random,
 ) -> list[Episode]:
-    """Busca shows por `queries`, sortea algunos y toma su último episodio si cabe."""
+    """Busca shows por `queries`, sortea algunos y toma su último episodio si dura
+    entre `episode_min` y `episode_max` minutos. Devuelve en orden sorteado."""
     found = [s for q in cfg["queries"] for s in spotify.search_shows(q)]
     pinned_ids = {s["id"] for s in cfg.get("pinned") or []}
     shows = filter_shows(found, cfg["language"], pinned_ids, cfg.get("blocklist") or [])
@@ -102,6 +88,6 @@ def fetch_discovered(
         ]
         # Solo el último: si no cabe no se busca uno más viejo (noticias atrasadas).
         ep = latest_unplayed(eps, today, cfg["max_age_days"])
-        if fits(ep, max_ms):
+        if fits(ep, cfg["episode_min"] * 60_000, cfg["episode_max"] * 60_000):
             out.append(ep)
     return out

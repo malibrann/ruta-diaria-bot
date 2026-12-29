@@ -2,30 +2,15 @@
 
 import logging
 import random
-from datetime import date
 
 from ruta_diaria.clients.deezer import DeezerClient
 from ruta_diaria.clients.listenbrainz import ListenBrainzClient, ListenBrainzError
 from ruta_diaria.models import Track
 from ruta_diaria.sources.resolve import Resolver, deezer_artist_id
 
-MAX_TO_RESOLVE = 25  # cada uno puede costar una búsqueda en Spotify
+MAX_TO_RESOLVE = 12  # por bloque; cada uno puede costar una búsqueda en Spotify
 
 log = logging.getLogger(__name__)
-
-
-def pick_theme(
-    names: list[str], rotation: str, forced: str | None, today: date, rng: random.Random
-) -> str | None:
-    if forced:
-        if forced not in names:
-            raise SystemExit(f"Tema desconocido: {forced}. Opciones: {', '.join(names)}")
-        return forced
-    if not names:
-        return None
-    if rotation == "sequential":
-        return names[today.toordinal() % len(names)]
-    return rng.choice(names)
 
 
 def fetch_theme(

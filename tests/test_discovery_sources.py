@@ -1,21 +1,19 @@
 import random
-from datetime import date
 
 import httpx
 import pytest
 import respx
 
-from ruta_diaria.builder import fill_mix
 from ruta_diaria.clients import deezer as deezer_mod
 from ruta_diaria.clients.deezer import API as DEEZER
 from ruta_diaria.clients.deezer import DeezerClient, DeezerError
 from ruta_diaria.clients.listenbrainz import API as LB
 from ruta_diaria.clients.listenbrainz import ListenBrainzClient, ListenBrainzError
-from ruta_diaria.models import Candidate, Track
+from ruta_diaria.models import Track
+from ruta_diaria.sources.blocks import BlockSpec, pick_blocks, popular_specs, taste_specs
 from ruta_diaria.sources.discovery import fetch_discovery
 from ruta_diaria.sources.resolve import Resolver, deezer_artist_id, normalize
 from ruta_diaria.sources.taste import Taste
-from ruta_diaria.sources.themes import pick_theme
 
 MIN = 60_000
 
@@ -177,47 +175,60 @@ def test_discovery_skips_known_artists_and_known_songs() -> None:
         'track:"Hit" artist:"New"': [raw_track("u:known", "Hit", "New")],
         'track:"Fresh" artist:"New"': [raw_track("u:fresh", "Fresh", "New")],
     })  # fmt: skip
-    tracks, affinity = fetch_discovery(deezer, Resolver(spotify, {}), {}, taste, random.Random(0))
+    tracks, affinity = fetch_discovery(
+        deezer, Resolver(spotify, {}), {}, taste, random.Random(0), seeds=[("Mine", 1.0)]
+    )
     assert [t.uri for t in tracks] == ["u:fresh"]
     assert affinity == {"id-New": 1.0}  # primer similar no conocido: match 1.0 × semilla 1.0
 
 
-# --- temas ---
+# --- bloques ---
 
 
-def test_pick_theme() -> None:
-    names = ["a", "b", "c"]
-    rng = random.Random(0)
-    assert pick_theme(names, "random", "b", date(2026, 12, 9), rng) == "b"
-    assert (
-        pick_theme(names, "sequential", None, date(2026, 12, 9), rng)
-        == names[date(2026, 12, 9).toordinal() % 3]
+def test_taste_specs_rank_genres_by_affinity_and_keep_their_artists() -> None:
+    taste = Taste(
+        {"a": 1.0, "b": 0.5, "c": 0.2},
+        [],
+        {"a": "A", "b": "B", "c": "C"},
+        {"a": ["sierreno", "corridos"], "b": ["corridos"], "c": ["pop"]},
     )
-    assert pick_theme([], "random", None, date(2026, 12, 9), rng) is None
-    with pytest.raises(SystemExit):
-        pick_theme(names, "random", "zzz", date(2026, 12, 9), rng)
+    specs = taste_specs(taste)
+    assert [s.name for s in specs] == ["corridos", "sierreno", "pop"]
+    assert specs[0].seeds == ("A", "B") and specs[0].weight == 1.5
 
 
-# --- mezcla por proporciones ---
+class ChartDeezer:
+    def genres(self) -> list[dict]:
+        return [{"id": 1, "name": "Rock"}, {"id": 2, "name": "Infantil"}]
+
+    def chart(self, genre_id: int, limit: int = 50) -> list[tuple[str, str]]:
+        return {1: [("Mine", "Hit"), ("Other", "X")], 2: [("Kids", "Y")]}[genre_id]
 
 
-def cands(prefix: str, n: int, artist: str | None = None) -> list[Candidate]:
-    return [
-        Candidate(Track(f"{prefix}{i}", "t", artist or f"{prefix}{i}", "A", 3 * MIN), prefix, 0)
-        for i in range(n)
-    ]
+def test_popular_specs_only_charts_with_my_artists() -> None:
+    taste = Taste({"m": 0.8}, [], {"m": "Mine"})
+    [spec] = popular_specs(ChartDeezer(), taste)
+    assert (spec.name, spec.weight, spec.seeds) == ("Rock", 0.8, ("Mine",))
+    assert ("Other", "X") in spec.pairs
 
 
-def test_fill_mix_respects_shares_and_safe_completes() -> None:
-    songs = fill_mix([(cands("theme", 20), 0.15), (cands("safe", 40), 0.6)], 30 * MIN, 36 * MIN, 2)
-    by_source = {s: sum(c.source == s for c in songs) for s in ("theme", "safe")}
-    assert by_source["theme"] * 3 * MIN <= 36 * MIN * 0.15
-    assert 30 * MIN <= sum(c.track.duration_ms for c in songs) <= 36 * MIN
+def test_pick_blocks_no_repeats_forced_first_and_pads_with_favorites() -> None:
+    families = {
+        "taste": [BlockSpec("rock", "taste"), BlockSpec("pop", "taste")],
+        "popular": [BlockSpec("Rock", "popular")],  # mismo género que "rock": no se repite
+        "themes": [BlockSpec("t", "theme")],
+    }
+    shares = {"taste": 0.5, "popular": 0.3, "themes": 0.2}
+    forced = families["themes"][0]
+    out = pick_blocks(families, shares, 5, random.Random(1), forced)
+    names = [b.name.lower() for b in out]
+    assert out[0] is forced and len(out) == 5
+    assert names.count("rock") == 1 and names.count("t") == 1
+    assert names[-1] == "tus favoritas"
+    assert pick_blocks(families, shares, 5, random.Random(1), forced) == out  # reproducible
 
 
-def test_fill_mix_caps_artist_across_pools_and_dedupes() -> None:
-    theme = cands("x", 2, artist="same")
-    safe = cands("x", 2, artist="same") + cands("s", 10)  # mismas URIs que theme
-    songs = fill_mix([(theme, 0.5), (safe, 0.5)], 12 * MIN, 15 * MIN, 2)
-    assert sum(c.track.artist_id == "same" for c in songs) == 2
-    assert len({c.track.uri for c in songs}) == len(songs)
+def test_pick_blocks_skips_families_with_zero_share() -> None:
+    families = {"taste": [BlockSpec("rock", "taste")], "themes": [BlockSpec("t", "theme")]}
+    out = pick_blocks(families, {"taste": 1.0, "themes": 0}, 2, random.Random(0))
+    assert [b.name for b in out] == ["rock", "tus favoritas"]

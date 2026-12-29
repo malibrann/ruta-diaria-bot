@@ -1,8 +1,5 @@
 import random
 
-import pytest
-
-from ruta_diaria.builder import fill_duration, music_window, podcast_cap
 from ruta_diaria.models import Candidate, Track
 from ruta_diaria.scoring import cap_per_artist, score
 from ruta_diaria.sources.taste import build_profile, dedupe, parse_track, recent_playlist_ids
@@ -16,35 +13,6 @@ def track(uri: str, artist: str = "a1", minutes: float = 3.0, name: str | None =
 
 def cand(t: Track, s: float = 0.0) -> Candidate:
     return Candidate(t, "safe", s)
-
-
-# --- builder ---
-
-
-def test_fill_lands_within_tolerance() -> None:
-    cands = [cand(track(f"u{i}", minutes=3.5)) for i in range(30)]
-    total = sum(c.track.duration_ms for c in fill_duration(cands, 47 * MIN, 53 * MIN))
-    assert 47 * MIN <= total <= 53 * MIN
-
-
-def test_fill_skips_songs_that_overshoot() -> None:
-    cands = [cand(track("a", minutes=8)), cand(track("b", minutes=7)), cand(track("c", minutes=2))]
-    chosen = fill_duration(cands, 9 * MIN, 11 * MIN)
-    assert [c.track.uri for c in chosen] == ["a", "c"]
-
-
-def test_fill_returns_short_when_not_enough_material() -> None:
-    chosen = fill_duration([cand(track("a"))], 50 * MIN, 56 * MIN)
-    assert len(chosen) == 1
-
-
-@pytest.mark.parametrize("podcast_min", [0, 15, 25, 42])
-def test_total_always_between_50_and_90_and_music_at_least_podcast(podcast_min: int) -> None:
-    cap = podcast_cap(90 * MIN, 3 * MIN)
-    assert cap == 42 * MIN
-    lo, hi = music_window(podcast_min * MIN, 50 * MIN, 90 * MIN, 3 * MIN)
-    assert lo >= podcast_min * MIN
-    assert 50 * MIN <= podcast_min * MIN + lo <= podcast_min * MIN + hi <= 90 * MIN
 
 
 # --- scoring ---

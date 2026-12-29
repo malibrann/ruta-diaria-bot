@@ -71,3 +71,14 @@ class DeezerClient:
             (t["artist"]["name"], t["title"])
             for t in self._get(f"/artist/{artist_id}/radio", limit=limit)
         ]
+
+    def genres(self) -> list[dict]:
+        """Géneros con chart propio ({id, name}); el 0 es "Todos"."""
+        return [g for g in self._get("/genre") if g["id"] != 0]
+
+    def chart(self, genre_id: int, limit: int = 50) -> list[tuple[str, str]]:
+        """(artista, título) de las canciones más populares del género ahora."""
+        return [
+            (t["artist"]["name"], t["title"])
+            for t in self._get(f"/chart/{genre_id}/tracks", limit=limit)
+        ]

@@ -24,5 +24,6 @@ class Episode:
 @dataclass(frozen=True)
 class Candidate:
     track: Track
-    source: str  # safe | discovery | theme
+    source: str  # safe | discovery
     score: float
+    block: str = ""  # género o tema del bloque al que va
