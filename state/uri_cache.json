@@ -35,6 +35,13 @@
   "name": "Frat Rules (feat. A$AP Rocky, Playboi Carti & Big Sean)",
   "uri": "spotify:track:0RyA3o15NOLJYtm9NlDu5c"
  },
+ "a ap mob|hella hoes": {
+  "artist": "A$AP Mob",
+  "artist_id": "7yO4IdJjCEPz7YgZMe25iS",
+  "duration_ms": 211964,
+  "name": "Hella Hoes (feat. A$AP Rocky, A$AP Ferg, A$AP Nast & A$AP Twelvyy)",
+  "uri": "spotify:track:7MDKvOzNgAJ3KMCtaP2UOa"
+ },
  "a ap mob|put that on my set": {
   "artist": "A$AP Mob",
   "artist_id": "7yO4IdJjCEPz7YgZMe25iS",
@@ -113,6 +120,13 @@
   "name": "1000CANCIONES",
   "uri": "spotify:track:2i1lLSfz4rmQiYyDBvOWkW"
  },
+ "andy mambo|la calle me llama": {
+  "artist": "Andy Mambo",
+  "artist_id": "349BVlDcnXoaIAAxUsDBAE",
+  "duration_ms": 145047,
+  "name": "La Calle Me LLama",
+  "uri": "spotify:track:5ZXyelpJjKmYNzhhxpBBR2"
+ },
  "angel y khriz|dile que no": null,
  "animal collective|in the flowers": {
   "artist": "Animal Collective",
@@ -163,6 +177,20 @@
   "name": "Por Amar A Ciegas",
   "uri": "spotify:track:2BrfJdTXohQRtWBKsBTIp0"
  },
+ "arcangel|sientan la presion": {
+  "artist": "Arcángel",
+  "artist_id": "4SsVbpTthjScTS7U2hmr1X",
+  "duration_ms": 178293,
+  "name": "Sientan La Presión",
+  "uri": "spotify:track:2epu4CZj8w4TVeHJBPAJJl"
+ },
+ "arcangel|sigues con el": {
+  "artist": "Arcángel",
+  "artist_id": "4SsVbpTthjScTS7U2hmr1X",
+  "duration_ms": 226532,
+  "name": "Sigues Con El",
+  "uri": "spotify:track:7sQKy5vlPQllr0k9IjYJv3"
+ },
  "arcangel|tu no vive asi": {
   "artist": "Arcángel",
   "artist_id": "4SsVbpTthjScTS7U2hmr1X",
@@ -190,6 +218,13 @@
   "duration_ms": 201726,
   "name": "R U Mine?",
   "uri": "spotify:track:2AT8iROs4FQueDv2c8q2KE"
+ },
+ "arctic monkeys|tranquility base hotel casino": {
+  "artist": "Arctic Monkeys",
+  "artist_id": "7Ln80lUS6He07XvHI8qqHH",
+  "duration_ms": 211967,
+  "name": "Tranquility Base Hotel & Casino",
+  "uri": "spotify:track:2URDbWGmPz3vhagl25p8OC"
  },
  "aria vega|chevere": {
   "artist": "ARIA VEGA",
@@ -263,6 +298,13 @@
  },
  "banda el recodo de don cruz lizarraga|no puedo vivir sin ti": null,
  "banda el recodo de don cruz lizarraga|te quejas de quererme": null,
+ "banda el recodo|reto a la muerte": {
+  "artist": "Banda El Recodo",
+  "artist_id": "6AcOTCYBMvjKYy4zms0kaC",
+  "duration_ms": 161146,
+  "name": "Reto a la Muerte",
+  "uri": "spotify:track:5uWIn892EoKdst4OV0gf56"
+ },
  "banda sinaloense ms de sergio lizarraga|aqui te esperare": {
   "artist": "Banda Sinaloense MS de Sergio Lizárraga",
   "artist_id": "6Y6rrQjzcZhaM4RXusI8UP",
@@ -298,6 +340,13 @@
   "duration_ms": 209132,
   "name": "Hermaphrofight",
   "uri": "spotify:track:5aIJsliNDyUFkSWVHSk8SR"
+ },
+ "big boy|seduceme": {
+  "artist": "Big Boy",
+  "artist_id": "5bVQN1TENxjVjWXNHHpflG",
+  "duration_ms": 182333,
+  "name": "Seduceme",
+  "uri": "spotify:track:6m6o4RFexX6owpYUjMv5Tx"
  },
  "big pun|taster s choice": {
   "artist": "Big Pun",
@@ -336,6 +385,13 @@
   "name": "Life Is Like A Circle - Demo Version",
   "uri": "spotify:track:6itIyuC4JLGau29HHJyBZx"
  },
+ "bobby pulido|sabes": {
+  "artist": "Bobby Pulido",
+  "artist_id": "4EEZg8R3dxbTCCQ1DVWtHg",
+  "duration_ms": 215266,
+  "name": "Sabes",
+  "uri": "spotify:track:60WVyxHby6SkjMPhTv3V3Y"
+ },
  "bobby vinton|blueberry hill": null,
  "body count|street lobotomy": {
   "artist": "Body Count",
@@ -351,6 +407,20 @@
   "name": "Holocene",
   "uri": "spotify:track:35KiiILklye1JRRctaLUb4"
  },
+ "braille|the find": {
+  "artist": "Braille",
+  "artist_id": "6RYTz1tFNDF2qP0mwqEwDO",
+  "duration_ms": 164453,
+  "name": "The Find (produced by Ohmega Watts)",
+  "uri": "spotify:track:4IiY064d9wR44luMSE1Rrc"
+ },
+ "brandon flowers|can t deny my love": {
+  "artist": "Brandon Flowers",
+  "artist_id": "18Zv2g2vUcEGqJf6WnjfXN",
+  "duration_ms": 222413,
+  "name": "Can't Deny My Love",
+  "uri": "spotify:track:52wkxz0pUQVw7LhrtJ9pWE"
+ },
  "brett|kung fu fighting": null,
  "bright eyes|first day of my life": {
   "artist": "Bright Eyes",
@@ -358,6 +428,13 @@
   "duration_ms": 188877,
   "name": "First Day of My Life",
   "uri": "spotify:track:0eBryM7ePQH3Klt3jz8xZd"
+ },
+ "bryan lopez|me llama": {
+  "artist": "Bryan Lopez",
+  "artist_id": "1couBJZWhZRBC35IWgXAAo",
+  "duration_ms": 233600,
+  "name": "Me Llama - Remix",
+  "uri": "spotify:track:7oiDippFkMOQq0sDqEvZY5"
  },
  "buffalo killers|down in the blue": {
   "artist": "Buffalo Killers",
@@ -386,6 +463,14 @@
   "duration_ms": 111200,
   "name": "Start Your Own Religion",
   "uri": "spotify:track:5Da04vzgvAx9lcXvjypaMV"
+ },
+ "bushido|hass": null,
+ "cage|pussy money and war": {
+  "artist": "Cage",
+  "artist_id": "3IIufbzug7Tsu15AEjM0M5",
+  "duration_ms": 217493,
+  "name": "Pussy, Money And War",
+  "uri": "spotify:track:0CJmB5TOIpkLN8PUIWg4g2"
  },
  "calibre 50|simplemente gracias": {
   "artist": "Calibre 50",
@@ -422,6 +507,13 @@
   "name": "ULTIMAMENTE",
   "uri": "spotify:track:3Qd4HYrjPI11P8qEowC45U"
  },
+ "carin leon|desde que te tengo": {
+  "artist": "Carín León",
+  "artist_id": "66ihevNkSYNzRAl44dx6jJ",
+  "duration_ms": 226666,
+  "name": "Desde Que Te Tengo",
+  "uri": "spotify:track:27aIkG6qb03S40uNAorXkM"
+ },
  "carin leon|ese vato no te queda": {
   "artist": "Carín León",
   "artist_id": "66ihevNkSYNzRAl44dx6jJ",
@@ -437,6 +529,7 @@
   "uri": "spotify:track:73Iis0jeK8GvqybSakXRHd"
  },
  "carl douglas|kung fu fighting": null,
+ "carlos santana|shere khan the tiger": null,
  "carlos vives|te dedico": {
   "artist": "Carlos Vives",
   "artist_id": "4vhNDa5ycK0ST968ek7kRr",
@@ -473,6 +566,13 @@
   "name": "Te Amare Vida Mia",
   "uri": "spotify:track:2HCIWkGjsZl2Ef2f4aeH8t"
  },
+ "chino pacas|el gordo trae el mando": {
+  "artist": "Chino Pacas",
+  "artist_id": "2rmkQLzj0k4nZdQehOUByO",
+  "duration_ms": 112087,
+  "name": "El Gordo Trae El Mando",
+  "uri": "spotify:track:4zbewOgFrS87dybltwUwZ3"
+ },
  "chino pacas|ojitos mentirosos": {
   "artist": "Chino Pacas",
   "artist_id": "2rmkQLzj0k4nZdQehOUByO",
@@ -501,6 +601,13 @@
   "name": "Days to Come (In Photographs)",
   "uri": "spotify:track:0pfA4yLax5NyczWf0uXE5h"
  },
+ "cochise|tell em": {
+  "artist": "Cochise",
+  "artist_id": "46HzS7yz0c9udVwtbHk1sx",
+  "duration_ms": 180379,
+  "name": "Tell Em",
+  "uri": "spotify:track:7nc7mlSdWYeFom84zZ8Wr8"
+ },
  "coldplay|god put a smile upon your face": {
   "artist": "Coldplay",
   "artist_id": "4gzpq5DPGxSnKTe4SA8HAU",
@@ -514,6 +621,13 @@
   "duration_ms": 254500,
   "name": "SI NO ES CONTIGO - REMIX",
   "uri": "spotify:track:4MAv7MqIlcaTBHGiUXIWiw"
+ },
+ "cyne|out of time": {
+  "artist": "CYNE",
+  "artist_id": "7bTL2or1gi4VAjY7XzoK8e",
+  "duration_ms": 176000,
+  "name": "Out of Time",
+  "uri": "spotify:track:7dMP0HX1V6vqCDGWgFqkg3"
  },
  "d block|that s d block": {
   "artist": "D-Block",
@@ -529,6 +643,20 @@
   "duration_ms": 245269,
   "name": "Alma Rota",
   "uri": "spotify:track:1PcFWaVib2MUwJRTFByJeT"
+ },
+ "dan garcia|tirando flow sesh 17": {
+  "artist": "Dan García",
+  "artist_id": "2yqTf1WKahF4ViLmvnX6Fy",
+  "duration_ms": 178834,
+  "name": "Tirando Flow Sesh #17 - Gotilokita",
+  "uri": "spotify:track:0uXfiJF1DcADTqztezVTrN"
+ },
+ "dani flow|que rollito primavera": {
+  "artist": "Dani Flow",
+  "artist_id": "1yX62RHdYysNcIrO33WQxJ",
+  "duration_ms": 192258,
+  "name": "QUÉ ROLLITO PRIMAVERA",
+  "uri": "spotify:track:5zhdIpNMjFayb4vfnjwLHZ"
  },
  "david santos|no eres la oficial": {
   "artist": "David Santos",
@@ -623,6 +751,13 @@
   "uri": "spotify:track:6uW0PIRcyZLvkoonm763xD"
  },
  "don rakeem y ken y|si la ves": null,
+ "doony graff|ven dale": {
+  "artist": "Doony Graff",
+  "artist_id": "07yMfbKCotpnWFjCkxPYt0",
+  "duration_ms": 147472,
+  "name": "ven dale",
+  "uri": "spotify:track:3xtTmmoc3MIkanhLoLTDMj"
+ },
  "drake lil wayne|stunt hard": null,
  "duelo|para que ya no duela": {
   "artist": "Duelo",
@@ -700,6 +835,13 @@
   "duration_ms": 181446,
   "name": "Las Mamás Solteras Están de Moda",
   "uri": "spotify:track:1OrYAIM5O9QfxSKncw79cA"
+ },
+ "elbow|grounds for divorce": {
+  "artist": "Elbow",
+  "artist_id": "0TJB3EE2efClsYIDQ8V2Jk",
+  "duration_ms": 219453,
+  "name": "Grounds for Divorce",
+  "uri": "spotify:track:27rgTetikreqkvedaxrF5N"
  },
  "eminem|lose yourself": {
   "artist": "Eminem",
@@ -780,6 +922,29 @@
   "uri": "spotify:track:2lqHosXoRrzxh42th6Mi7a"
  },
  "fabolous|from nothin to somethin": null,
+ "facel alexis rubek|dem bow": null,
+ "facel friko rt|me enamoro": null,
+ "facel|ella es mia": {
+  "artist": "Facel",
+  "artist_id": "1ufh5Aeqz4CADqOvH7UUGG",
+  "duration_ms": 225918,
+  "name": "Ella Es Mia - Remix",
+  "uri": "spotify:track:48I4eIwUgkDPnOv9gMiMGf"
+ },
+ "facel|solo quedate": {
+  "artist": "Facel",
+  "artist_id": "1ufh5Aeqz4CADqOvH7UUGG",
+  "duration_ms": 210336,
+  "name": "Solo Quédate",
+  "uri": "spotify:track:0dlqapTJQ5NAdQvZKReXha"
+ },
+ "facel|soy de corazon frio": {
+  "artist": "Facel",
+  "artist_id": "1ufh5Aeqz4CADqOvH7UUGG",
+  "duration_ms": 197000,
+  "name": "Soy de Corazon Frio",
+  "uri": "spotify:track:7cuFcp2pvWOySdTfwQLwdq"
+ },
  "faraquet|rex": {
   "artist": "Faraquet",
   "artist_id": "5OBJZtgvHxSJZYyQ8T9AoS",
@@ -808,6 +973,13 @@
   "name": "Corrido de Santiago Meza",
   "uri": "spotify:track:3cxoyNYlz2ix3Zq1AIbXNB"
  },
+ "fidel rueda|los arremangados": {
+  "artist": "Fidel Rueda",
+  "artist_id": "1lQO7ePBTp5yOfVK9hicoJ",
+  "duration_ms": 143213,
+  "name": "Los Arremangados",
+  "uri": "spotify:track:2Z9IeT3rBMsD99dtTjCW8R"
+ },
  "flo rida|right round": {
   "artist": "Flo Rida",
   "artist_id": "0jnsk9HBra6NMjO2oANoPY",
@@ -821,6 +993,13 @@
   "duration_ms": 508657,
   "name": "#RapSinCorte L",
   "uri": "spotify:track:1POeUrfkWVRPjaUbf5fgca"
+ },
+ "freestyle fellowship|mary": {
+  "artist": "Freestyle Fellowship",
+  "artist_id": "0IXabnQgJf7eO1hIF71YS9",
+  "duration_ms": 224773,
+  "name": "Mary",
+  "uri": "spotify:track:2c7gKOeBrNtXz6RnTQaIwn"
  },
  "fuerza regida|bebe dame": {
   "artist": "Fuerza Regida",
@@ -919,6 +1098,13 @@
   "duration_ms": 189050,
   "name": "Ya Supérame - En Vivo",
   "uri": "spotify:track:230KSxk14541umr44W2vCM"
+ },
+ "grupo frontera|el amor de su vida": {
+  "artist": "Grupo Frontera",
+  "artist_id": "6XkjpgcEsYab502Vr1bBeW",
+  "duration_ms": 165848,
+  "name": "EL AMOR DE SU VIDA",
+  "uri": "spotify:track:34vXRJ2bCSFiZKQzVUYVOb"
  },
  "grupo frontera|monterrey": {
   "artist": "Grupo Frontera",
@@ -1026,6 +1212,13 @@
   "name": "m y . l i f e (with 21 Savage & Morray)",
   "uri": "spotify:track:1D3z6HTiQsNmZxjl7F7eoG"
  },
+ "j cole|middle child": {
+  "artist": "J. Cole",
+  "artist_id": "6l3HvQ5sa6mXTsMTB19rO5",
+  "duration_ms": 213593,
+  "name": "MIDDLE CHILD",
+  "uri": "spotify:track:2JvzF1RMd7lE3KmFlsyZD8"
+ },
  "j cole|no role modelz": {
   "artist": "J. Cole",
   "artist_id": "6l3HvQ5sa6mXTsMTB19rO5",
@@ -1048,6 +1241,13 @@
   "uri": "spotify:track:1TBxttAgoYGQ377soOSpgN"
  },
  "jadiel|sentado en mi celda": null,
+ "jake bugg|seen it all": {
+  "artist": "Jake Bugg",
+  "artist_id": "4hf3caW9H8uFwwbv5pFjcg",
+  "duration_ms": 171306,
+  "name": "Seen It All - Remastered 2022",
+  "uri": "spotify:track:7Iz6qUBA1Flsr06LnLyJLv"
+ },
  "jaso beat|si se deja": {
   "artist": "Jaso Beat",
   "artist_id": "4q5QUHNoeTR62HZPEoHvov",
@@ -1062,12 +1262,26 @@
   "name": "Fantasia",
   "uri": "spotify:track:2sKkOPHN6Gs6b0micseEyW"
  },
+ "jay perez|yo tengo un amorcito": {
+  "artist": "Jay Pérez",
+  "artist_id": "4YqSt6mlUQUKuPLsMTDWTC",
+  "duration_ms": 202640,
+  "name": "Yo Tengo Un Amorcito",
+  "uri": "spotify:track:4fWYmfSOMyZc7iFzvEuAlO"
+ },
  "jay wheeler|de lejitos": {
   "artist": "Jay Wheeler",
   "artist_id": "2cPqdH7XMvwaBJEVjheH8g",
   "duration_ms": 276000,
   "name": "De Lejitos - Remix",
   "uri": "spotify:track:5dgREmLlxVJn6h8U0CofEo"
+ },
+ "jennifer lopez|alive": {
+  "artist": "Jennifer Lopez",
+  "artist_id": "2DlGxzQSjYe5N6G9nkYghR",
+  "duration_ms": 474493,
+  "name": "Alive - Thunderpuss Tribe-A-Pella",
+  "uri": "spotify:track:4BfSnGKmSObzrJX2VdM2Ja"
  },
  "jhayco|no me conoce": {
   "artist": "JHAYCO",
@@ -1097,12 +1311,26 @@
   "name": "Mambo de Bataan - Remastered 2024",
   "uri": "spotify:track:4GdCGyKHRmNMN6fxhZkNlr"
  },
+ "joey bada|the rev3nge": {
+  "artist": "Joey Bada$$",
+  "artist_id": "2P5sC9cVZDToPxyomzF1UH",
+  "duration_ms": 147213,
+  "name": "THE REV3NGE",
+  "uri": "spotify:track:2qvc0vB4AAW39DR9j6vXa1"
+ },
  "johnny colon|merecumbe": {
   "artist": "Johnny Colon",
   "artist_id": "4IQvRKcRuA2mzB6lc2E5Pm",
   "duration_ms": 381172,
   "name": "Merecumbe",
   "uri": "spotify:track:23MB2MkXV9IFn4S2rJPDWw"
+ },
+ "jorsshh|sad loqueron": {
+  "artist": "Jorsshh",
+  "artist_id": "3HJq88k0us5XSJ4tD3J8RG",
+  "duration_ms": 259956,
+  "name": "SAD LOQUERON",
+  "uri": "spotify:track:6glXSeNfi2H3caS76upMpY"
  },
  "jorsshh|taco el flaco": {
   "artist": "Jorsshh",
@@ -1210,6 +1438,13 @@
   "name": "Si Te Vas (feat. Kartiel)",
   "uri": "spotify:track:2idYorcqrno522ANO7mDhY"
  },
+ "keane|bend break": {
+  "artist": "Keane",
+  "artist_id": "53A0W3U0s8diEn9RhXQhVz",
+  "duration_ms": 220133,
+  "name": "Bend & Break",
+  "uri": "spotify:track:1hoyGI5Hj81BT7Rkb9uXGF"
+ },
  "keith murray|wdef radio": null,
  "kendrick lamar|luther": {
   "artist": "Kendrick Lamar",
@@ -1305,6 +1540,13 @@
   "name": "Las Rejas No Matan",
   "uri": "spotify:track:4NjsFsQ9bT8cGJmMVKrX0A"
  },
+ "la arrolladora banda el limon de rene camacho|tu sastre": {
+  "artist": "La Arrolladora Banda El Limón De Rene Camacho",
+  "artist_id": "5bSfBBCxY8QAk4Pifveisz",
+  "duration_ms": 190720,
+  "name": "Tu Sastre",
+  "uri": "spotify:track:3DkmZrpld668kV68q5Nopr"
+ },
  "la gusana ciega|hey": {
   "artist": "La Gusana Ciega",
   "artist_id": "4bx914GWsNvshDzfYNSKjY",
@@ -1318,6 +1560,13 @@
   "duration_ms": 251013,
   "name": "No Puedo Verte",
   "uri": "spotify:track:1DHh5bK4ZzAmJ1l4WeyvsJ"
+ },
+ "la joaqui|chekate": {
+  "artist": "La Joaqui",
+  "artist_id": "60XHOAhvEBiV6BGBOv8ClM",
+  "duration_ms": 164605,
+  "name": "CHEKATE",
+  "uri": "spotify:track:49aC4567N1JBZkjCp70uxl"
  },
  "la obsesion|sinomelloranvivo": {
   "artist": "La Obsesion",
@@ -1339,6 +1588,13 @@
   "duration_ms": 189954,
   "name": "Oye",
   "uri": "spotify:track:24m2aBMuN1fbtI2rA8V93H"
+ },
+ "la yan|consuma": {
+  "artist": "La Yan",
+  "artist_id": "4wR0drINAFDyGs5qlYEYXs",
+  "duration_ms": 156000,
+  "name": "Consuma (Sesion Casa Boreal)",
+  "uri": "spotify:track:6puGSDCSEDkxsOp97CzxJQ"
  },
  "legallyrxx|esto tambien es reggaeton mexa": {
   "artist": "legallyrxx",
@@ -1389,6 +1645,20 @@
   "duration_ms": 232573,
   "name": "Throw Ya L's Up",
   "uri": "spotify:track:4hPOhNXdHFpPCxApSTv2yf"
+ },
+ "logic|1 800 273 8255": {
+  "artist": "Logic",
+  "artist_id": "4xRYI6VqpkE3UwrDrAZL8L",
+  "duration_ms": 253840,
+  "name": "1-800-273-8255",
+  "uri": "spotify:track:4v69JByq63AuhIa5ooNv7D"
+ },
+ "logic|perfect": {
+  "artist": "Logic",
+  "artist_id": "4xRYI6VqpkE3UwrDrAZL8L",
+  "duration_ms": 100291,
+  "name": "Perfect",
+  "uri": "spotify:track:5jbDih9bLGmI8ycUKkN5XA"
  },
  "lola indigo|lola bunny": {
   "artist": "Lola Indigo",
@@ -1460,6 +1730,41 @@
   "name": "El Vestido",
   "uri": "spotify:track:0qccVdbqhstXV7mEt9NGi3"
  },
+ "los tigres del norte|ha muerto un vaquero": {
+  "artist": "Los Tigres Del Norte",
+  "artist_id": "3hYtANQYrE6pd2PbtEyTIy",
+  "duration_ms": 161746,
+  "name": "Ha Muerto Un Vaquero",
+  "uri": "spotify:track:3F93ybAPQBq62681LgbaWU"
+ },
+ "los titanes de durango|albino quintero": {
+  "artist": "Los Titanes De Durango",
+  "artist_id": "3wGRXHdFCbyHhyVbdAWNrd",
+  "duration_ms": 172253,
+  "name": "Albino Quintero",
+  "uri": "spotify:track:5ZRihEINfzqBT0Dc8w2yVT"
+ },
+ "los titanes de durango|el aguila": {
+  "artist": "Los Titanes De Durango",
+  "artist_id": "3wGRXHdFCbyHhyVbdAWNrd",
+  "duration_ms": 121173,
+  "name": "El Águila",
+  "uri": "spotify:track:4Rds8KtbG7PbfQA3mHcJf8"
+ },
+ "los titanes de durango|se puso el ambiente": {
+  "artist": "Los Titanes De Durango",
+  "artist_id": "3wGRXHdFCbyHhyVbdAWNrd",
+  "duration_ms": 120026,
+  "name": "Se Puso El Ambiente",
+  "uri": "spotify:track:4PDBnKoaRsaonftmCFdW5e"
+ },
+ "los tucanes de tijuana|el cris": {
+  "artist": "Los Tucanes De Tijuana",
+  "artist_id": "014WIDx7H4BRCHB1faiisK",
+  "duration_ms": 209320,
+  "name": "El Cris",
+  "uri": "spotify:track:0iVCvGOuufHjWp9ffV5NFE"
+ },
  "los tucanes de tijuana|los pelones": {
   "artist": "Los Tucanes De Tijuana",
   "artist_id": "014WIDx7H4BRCHB1faiisK",
@@ -1524,6 +1829,13 @@
   "name": "Cinderella (feat. Ty Dolla $ign)",
   "uri": "spotify:track:51gWCGUrEAttb81SfbN3mH"
  },
+ "majk spirit|hviezdy": {
+  "artist": "Majk Spirit",
+  "artist_id": "4gvBx2BxCJcy3Ysiih8AAG",
+  "duration_ms": 265791,
+  "name": "Hviezdy",
+  "uri": "spotify:track:25m3QUbsKPu94X0ZLqLMhm"
+ },
  "maluma|agua": {
   "artist": "Maluma",
   "artist_id": "1r4hJ1h58CWwUQe3MxPuau",
@@ -1531,6 +1843,7 @@
   "name": "AGUA",
   "uri": "spotify:track:5UIyNcyxW33PXKyf86GJW9"
  },
+ "mar o|normal": null,
  "marc segui|tiroteo": {
   "artist": "Marc Seguí",
   "artist_id": "5FQ8tBUtIamA2hRtatrYUF",
@@ -1559,12 +1872,33 @@
   "name": "Ya Acabo",
   "uri": "spotify:track:4H3t8C59tXjKf1R2iKtc5M"
  },
+ "marco antonio muniz|escandalo": {
+  "artist": "Marco Antonio Muñiz",
+  "artist_id": "4BLAYO57LtkaZ6odOdWmGc",
+  "duration_ms": 152786,
+  "name": "Escándalo",
+  "uri": "spotify:track:2BOqc30CNk9sp1MHbzBDR3"
+ },
+ "marco antonio solis|si no te hubieras ido": {
+  "artist": "Marco Antonio Solís",
+  "artist_id": "3tJnB0s6c3oXPq1SCCavnd",
+  "duration_ms": 286973,
+  "name": "Si No Te Hubieras Ido",
+  "uri": "spotify:track:3l1ZanpJ3jFQZMqATizqfE"
+ },
  "marisela|sola con mi soledad": {
   "artist": "Marisela",
   "artist_id": "73c2MjCAFNyKYIs7nBlqG2",
   "duration_ms": 225960,
   "name": "Sola Con Mi Soledad",
   "uri": "spotify:track:2wV1MtmoInYqPlDOzGbH2q"
+ },
+ "martinwhite|sabrosa": {
+  "artist": "Martinwhite",
+  "artist_id": "1PANUPmT5KUDGs3Xgkhw3T",
+  "duration_ms": 172418,
+  "name": "SABROSA",
+  "uri": "spotify:track:2IF5ozhMfAaBPQ9DOro77e"
  },
  "mene|si esto es": {
   "artist": "Méne",
@@ -1600,6 +1934,13 @@
   "duration_ms": 269569,
   "name": "TSLAMP",
   "uri": "spotify:track:43rJQjd6zfyTP58TNI9JAi"
+ },
+ "michael g|miami": {
+  "artist": "Michael G",
+  "artist_id": "52vhIE7TjnC3Cxd7ZOWJZ3",
+  "duration_ms": 169484,
+  "name": "Miami",
+  "uri": "spotify:track:7aIbtwiuvpJLPOnaPXnz2m"
  },
  "mojo nixon the toadliquors|winnebago warrior": null,
  "moon walker|apocalypticism": {
@@ -1637,12 +1978,40 @@
   "name": "Volando - Remix",
   "uri": "spotify:track:0G2zPzWqVjR68iNPmx2TBe"
  },
+ "muse|mercy": {
+  "artist": "Muse",
+  "artist_id": "12Chz98pHFMPJEknJQMWvI",
+  "duration_ms": 231973,
+  "name": "Mercy",
+  "uri": "spotify:track:2qkmPUG7ARsRwhVICQVwQS"
+ },
  "myke towers|carita feliz": {
   "artist": "Myke Towers",
   "artist_id": "7iK8PXO48WeuP03g8YR51W",
   "duration_ms": 193910,
   "name": "CARITA FELIZ",
   "uri": "spotify:track:6bQsFck5fRznOrCfJMxF1c"
+ },
+ "myke towers|el padrino": {
+  "artist": "Myke Towers",
+  "artist_id": "7iK8PXO48WeuP03g8YR51W",
+  "duration_ms": 201538,
+  "name": "El Padrino",
+  "uri": "spotify:track:0QImpiPi8pMx3B5Ovn3w7F"
+ },
+ "myke towers|lala": {
+  "artist": "Myke Towers",
+  "artist_id": "7iK8PXO48WeuP03g8YR51W",
+  "duration_ms": 197920,
+  "name": "LALA",
+  "uri": "spotify:track:7ABLbnD53cQK00mhcaOUVG"
+ },
+ "myke towers|si se da": {
+  "artist": "Myke Towers",
+  "artist_id": "7iK8PXO48WeuP03g8YR51W",
+  "duration_ms": 332240,
+  "name": "Si Se Da - Remix",
+  "uri": "spotify:track:6K5BsR04ijf3FHNzjbaagD"
  },
  "myke towers|te imagino": {
   "artist": "Myke Towers",
@@ -1715,6 +2084,7 @@
   "name": "Olimpo",
   "uri": "spotify:track:0vGKL7wzfkhzGEJScbYt7N"
  },
+ "nina dioz|salsa": null,
  "nine inch nails|head like a hole": null,
  "nine inch nails|hurt": {
   "artist": "Nine Inch Nails",
@@ -1738,6 +2108,13 @@
   "uri": "spotify:track:3aN2V18W3EiW7eg5tHALpF"
  },
  "notch|bun out bad mind": null,
+ "not|gosha": {
+  "artist": "$NOT",
+  "artist_id": "5IbEL2xjRtKsunfmsahLuO",
+  "duration_ms": 120000,
+  "name": "GOSHA",
+  "uri": "spotify:track:0j8ppsOOawdPCJnSTcXgOy"
+ },
  "nsqk|cometierra remix": {
   "artist": "Nsqk",
   "artist_id": "1jtvmXiemNFkPO11NMdjfu",
@@ -1786,6 +2163,13 @@
   "duration_ms": 221802,
   "name": "Vengo De Nada",
   "uri": "spotify:track:5pUlI3bMpx2GPu7rXBbk0w"
+ },
+ "pachanga|try it again": {
+  "artist": "Pachanga",
+  "artist_id": "0M0UCqlkCbldCqtNYStNWr",
+  "duration_ms": 248817,
+  "name": "Try It Again",
+  "uri": "spotify:track:7nUjYSCtOEdeV8AxcvKlJ4"
  },
  "pancho barraza|al final de tu camino": {
   "artist": "Pancho Barraza",
@@ -1873,6 +2257,14 @@
   "uri": "spotify:track:4BXbjwe562hQ8AzEV5lmPc"
  },
  "pharrell n o r e|yeah nigga": null,
+ "piano overlord|no community": null,
+ "pixies|all i think about now": {
+  "artist": "Pixies",
+  "artist_id": "6zvul52xwTWzilBZl6BUbT",
+  "duration_ms": 187320,
+  "name": "All I Think About Now",
+  "uri": "spotify:track:3NfqN997u9A3YAAafgzhIa"
+ },
  "prince the npg|dorothy parker": null,
  "ptazeta|azucar": {
   "artist": "Ptazeta",
@@ -1888,6 +2280,7 @@
   "name": "Mujerón",
   "uri": "spotify:track:2F2kre9J0uxhoap5iQyCV0"
  },
+ "pyhimys|6 luotia kusipaahan": null,
  "rammstein|ich tu dir weh": {
   "artist": "Rammstein",
   "artist_id": "6wWVKhxIU2cEi0K81v7HvP",
@@ -1901,6 +2294,13 @@
   "duration_ms": 442040,
   "name": "Mutter - Sono's Inkubator Mix",
   "uri": "spotify:track:3471jFv2FNIzNoYEKLtT7G"
+ },
+ "rauw alejandro|aquel nap zzzz": {
+  "artist": "Rauw Alejandro",
+  "artist_id": "1mcTU81TzQhprhouKaTkpq",
+  "duration_ms": 295038,
+  "name": "Aquel Nap ZzZz",
+  "uri": "spotify:track:5bQLsyTrUaMQRfr6whwGe5"
  },
  "rauw alejandro|desesperados": {
   "artist": "Rauw Alejandro",
@@ -1922,6 +2322,13 @@
   "duration_ms": 173881,
   "name": "Macacoa 2000 (from GTAVI: The Album)",
   "uri": "spotify:track:7GtO6G2Iue3yfIYhx36JZn"
+ },
+ "rauw alejandro|todo de ti": {
+  "artist": "Rauw Alejandro",
+  "artist_id": "1mcTU81TzQhprhouKaTkpq",
+  "duration_ms": 199604,
+  "name": "Todo De Ti",
+  "uri": "spotify:track:3rdAz1fbUfZxYgaCviYhRo"
  },
  "rawayana|ingles en miami": {
   "artist": "Rawayana",
@@ -2001,6 +2408,13 @@
   "name": "It Takes Two",
   "uri": "spotify:track:0gFB5H3pHN13ERt2FyMuWi"
  },
+ "rocko|dis morning": {
+  "artist": "Rocko",
+  "artist_id": "0T5OJgMVjKIX3b3W3ekqOl",
+  "duration_ms": 225200,
+  "name": "Dis Morning",
+  "uri": "spotify:track:6YziRRY7UY6rZDim35Dolo"
+ },
  "rodolfo aicardi|limoncito con ron": {
   "artist": "Rodolfo Aicardi",
   "artist_id": "3IUAZiICL3J7GlHYPgT414",
@@ -2015,6 +2429,13 @@
   "name": "Todo Va Estar Bien",
   "uri": "spotify:track:1jDq5aazzoBFC06kBruPcE"
  },
+ "schoolboy q|collard greens": {
+  "artist": "ScHoolboy Q",
+  "artist_id": "5IcR3N7QB1j6KBL8eImZ8m",
+  "duration_ms": 299960,
+  "name": "Collard Greens",
+  "uri": "spotify:track:0zO8ctW0UiuOefR87OeJOZ"
+ },
  "schoolboy q|studio": {
   "artist": "ScHoolboy Q",
   "artist_id": "5IcR3N7QB1j6KBL8eImZ8m",
@@ -2028,6 +2449,20 @@
   "duration_ms": 195053,
   "name": "Pareja Del Año",
   "uri": "spotify:track:2rCbl9naJYhaxjLsfx88uM"
+ },
+ "sech|otro trago": {
+  "artist": "Sech",
+  "artist_id": "77ziqFxp5gaInVrF2lj4ht",
+  "duration_ms": 287773,
+  "name": "Otro Trago - Remix",
+  "uri": "spotify:track:4bTZeO72FwMa6wKOiqoynL"
+ },
+ "sech|relacion": {
+  "artist": "Sech",
+  "artist_id": "77ziqFxp5gaInVrF2lj4ht",
+  "duration_ms": 247308,
+  "name": "Relación - Remix",
+  "uri": "spotify:track:35UUpTmrcFXNIVIN26ujXl"
  },
  "sen senra|no me sueltes mas": {
   "artist": "Sen Senra",
@@ -2064,6 +2499,20 @@
   "duration_ms": 258733,
   "name": "The Photoelectric Effect",
   "uri": "spotify:track:2969nuvZyl4VUNAtYi04S2"
+ },
+ "ski mask the slump god|faucet failure": {
+  "artist": "Ski Mask The Slump God",
+  "artist_id": "2rhFzFmezpnW82MNqEKVry",
+  "duration_ms": 145626,
+  "name": "Faucet Failure",
+  "uri": "spotify:track:6tndztSp95N6ufMfqFRBHi"
+ },
+ "ski mask the slump god|take a step back": {
+  "artist": "Ski Mask The Slump God",
+  "artist_id": "2rhFzFmezpnW82MNqEKVry",
+  "duration_ms": 210386,
+  "name": "Take A Step Back",
+  "uri": "spotify:track:5o8aC5bXYVmXjKz1aCBnN2"
  },
  "sombr|12 to 12": {
   "artist": "sombr",
@@ -2210,6 +2659,13 @@
   "name": "Somebody Told Me",
   "uri": "spotify:track:3twNvmDtFQtAd5gMKedhLD"
  },
+ "the killers|tyson vs douglas": {
+  "artist": "The Killers",
+  "artist_id": "0C0XlULifJtAgn6ZNCW2eu",
+  "duration_ms": 273706,
+  "name": "Tyson vs Douglas",
+  "uri": "spotify:track:4LCQ5gFmkAdACy5O9vDP4c"
+ },
  "the orion experience|obsessed": {
   "artist": "The Orion Experience",
   "artist_id": "2qU0jqxiFeXrw5NTV1bIQM",
@@ -2223,6 +2679,13 @@
   "duration_ms": 188313,
   "name": "The Queen of White Lies",
   "uri": "spotify:track:7FHrTE3de8AuB9Vuv7cRhZ"
+ },
+ "the scotts|the scotts": {
+  "artist": "THE SCOTTS",
+  "artist_id": "2PaZWGu5T5nHjY2xxAkFsT",
+  "duration_ms": 165977,
+  "name": "THE SCOTTS",
+  "uri": "spotify:track:39Yp9wwQiSRIDOvrVg7mbk"
  },
  "the shins|new slang": {
   "artist": "The Shins",
@@ -2280,6 +2743,13 @@
   "name": "Under Cover of Darkness",
   "uri": "spotify:track:6u0x5ad9ewHvs3z6u9Oe3c"
  },
+ "the verve|love is noise": {
+  "artist": "The Verve",
+  "artist_id": "2cGwlqi3k18jFpUyTrsR84",
+  "duration_ms": 327747,
+  "name": "Love Is Noise",
+  "uri": "spotify:track:0P6YJv6QXReDChZBbpvFmF"
+ },
  "the voidz|human sadness": {
   "artist": "The Voidz",
   "artist_id": "4nUBBtLtzqZGpdiynTJbYJ",
@@ -2309,12 +2779,26 @@
   "name": "DOS DÍAS",
   "uri": "spotify:track:5lKFO0PrOC9jmOlPEdjHsL"
  },
+ "tito double p|escapate": {
+  "artist": "Tito Double P",
+  "artist_id": "5eumcnUkdmGvkvcsx1WFNG",
+  "duration_ms": 144674,
+  "name": "ESCAPATE",
+  "uri": "spotify:track:6HrALJOMsfPCCbUo5cJCON"
+ },
  "tito double p|la troka": {
   "artist": "Tito Double P",
   "artist_id": "5eumcnUkdmGvkvcsx1WFNG",
   "duration_ms": 143822,
   "name": "LA TROKA",
   "uri": "spotify:track:0R23grfg7MaNE9TUpNNQUU"
+ },
+ "tito double p|linda": {
+  "artist": "Tito Double P",
+  "artist_id": "5eumcnUkdmGvkvcsx1WFNG",
+  "duration_ms": 224210,
+  "name": "LINDA",
+  "uri": "spotify:track:4oowI6IgJp9oqUnJewTp6Y"
  },
  "tito double p|pase y pase": {
   "artist": "Tito Double P",
@@ -2365,6 +2849,13 @@
   "duration_ms": 179000,
   "name": "Francesca ha gli anni che ha",
   "uri": "spotify:track:1RTqwPS8zoxnFozFpgirvN"
+ },
+ "trippie redd|dark knight dummo": {
+  "artist": "Trippie Redd",
+  "artist_id": "6Xgp2XMz1fhVYe7i6yNAax",
+  "duration_ms": 256161,
+  "name": "Dark Knight Dummo (feat. Travis Scott)",
+  "uri": "spotify:track:1pfwOQKJsRRBf6NdYO4Qog"
  },
  "tyler the creator|thought i was dead": {
   "artist": "Tyler, The Creator",
@@ -2444,6 +2935,13 @@
   "name": "Mr. Blue Sky",
   "uri": "spotify:track:7ptKh9V0xt8CjLn0Z7ZgYd"
  },
+ "westside gunn|327": {
+  "artist": "Westside Gunn",
+  "artist_id": "0ABk515kENDyATUdpCKVfW",
+  "duration_ms": 349040,
+  "name": "327 (feat. Tyler, The Creator & Billie Essco)",
+  "uri": "spotify:track:5sxRbu2Oi9lgmLO8taA3Rf"
+ },
  "white lies|death": {
   "artist": "White Lies",
   "artist_id": "6ssXMmc5EOUrauZxirM910",
@@ -2488,12 +2986,26 @@
   "name": "La Víctima",
   "uri": "spotify:track:5XVdHRf4CAJ2Jm0uMIy5qY"
  },
+ "xavi|nadie te extrana": {
+  "artist": "Xavi",
+  "artist_id": "3Me35AWHCGqW4sZ7bWWJt1",
+  "duration_ms": 151607,
+  "name": "Nadie Te Extraña",
+  "uri": "spotify:track:1hoJ9H798o6HaJ9pDTov5r"
+ },
  "xavi|ojitos de miel": {
   "artist": "Xavi",
   "artist_id": "3Me35AWHCGqW4sZ7bWWJt1",
   "duration_ms": 208213,
   "name": "Ojitos de Miel",
   "uri": "spotify:track:3IXAEiGjRot0UTgNelhAJZ"
+ },
+ "xxxtentacion|fuck love": {
+  "artist": "XXXTENTACION",
+  "artist_id": "15UsOTVnJzReFVN1VCnxy4",
+  "duration_ms": 146520,
+  "name": "Fuck Love",
+  "uri": "spotify:track:7AQim7LbvFVZJE3O8TYgf2"
  },
  "yaga mackie|bailando": null,
  "yeri mua|maldita": {
@@ -2517,6 +3029,7 @@
   "name": "My Body",
   "uri": "spotify:track:1KDYN3odJHnj9pqGHN3FVs"
  },
+ "zion f eddie dee|amor de pobre": null,
  "психея|кислота": null,
  "слот|бреивик шоу": null
 }

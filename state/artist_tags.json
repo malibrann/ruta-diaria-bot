@@ -59,6 +59,7 @@
   "electronic",
   "synth-pop"
  ],
+ "andy mambo": [],
  "angel y khriz": [
   "reggaeton",
   "latin"
@@ -89,6 +90,11 @@
   "indie pop",
   "pop"
  ],
+ "avo": [
+  "latin pop",
+  "latin",
+  "hip hop"
+ ],
  "bad bunny": [
   "reggaeton",
   "trap latino",
@@ -98,6 +104,11 @@
   "hip hop",
   "instrumental hip hop",
   "jazz"
+ ],
+ "banda el recodo": [
+  "regional mexicano",
+  "banda sinaloense",
+  "latin"
  ],
  "banda el recodo de don cruz lizarraga": [
   "banda sinaloense",
@@ -109,10 +120,16 @@
   "latin pop",
   "latin"
  ],
+ "bardero": [],
  "beach house": [
   "dream pop",
   "indie pop",
   "shoegaze"
+ ],
+ "becky g": [
+  "reggaeton",
+  "latin",
+  "hip hop"
  ],
  "belafonte sensacional": [],
  "bella kay": [
@@ -127,6 +144,9 @@
   "alternative rock",
   "progressive rock",
   "indie rock"
+ ],
+ "big boy": [
+  "reggaeton"
  ],
  "billy idol": [
   "rock",
@@ -173,15 +193,32 @@
   "pop rock",
   "pop"
  ],
+ "braille": [
+  "hip hop"
+ ],
+ "brandon flowers": [
+  "rock"
+ ],
  "bright eyes": [
   "indie folk",
   "indie rock",
   "folk rock"
  ],
+ "bryan lopez": [
+  "reggaeton",
+  "latin",
+  "latin pop"
+ ],
  "burning airlines": [
   "post-hardcore"
  ],
+ "c r o": [],
  "c tangana": [],
+ "cage": [
+  "hip hop",
+  "horrorcore",
+  "abstract hip hop"
+ ],
  "cage the elephant": [
   "alternative rock",
   "indie rock",
@@ -189,6 +226,11 @@
  ],
  "calle 24": [],
  "camila fernandez": [],
+ "carin leon": [
+  "norteño",
+  "latin",
+  "regional mexicano"
+ ],
  "carlos puebla y los tradicionales": [],
  "chalino sanchez": [
   "narcocorrido",
@@ -206,6 +248,7 @@
   "soul",
   "contemporary r&b"
  ],
+ "chino pacas": [],
  "chocquibtown": [
   "hip hop",
   "reggaeton",
@@ -226,7 +269,15 @@
   "rock",
   "shoegaze"
  ],
+ "cochise": [
+  "trap"
+ ],
  "compa steve": [],
+ "cream": [
+  "blues rock",
+  "rock",
+  "hard rock"
+ ],
  "cris mj": [],
  "cypress hill": [
   "hip hop",
@@ -237,6 +288,7 @@
  "daddy yankee": [],
  "daft punk": [],
  "david santos": [],
+ "daviidrzs": [],
  "deady": [],
  "death grips": [
   "experimental hip hop",
@@ -266,6 +318,12 @@
   "latin"
  ],
  "don rakeem y ken y": [],
+ "don toliver": [
+  "trap",
+  "hip hop",
+  "alternative r&b"
+ ],
+ "doony graff": [],
  "duelo": [
   "grupera",
   "regional mexicano",
@@ -281,6 +339,11 @@
  "el chachito": [],
  "el malilla": [],
  "el russo el chacal del momento": [],
+ "elbow": [
+  "indie rock",
+  "alternative rock",
+  "dream pop"
+ ],
  "ele a el dominio": [
   "hip hop"
  ],
@@ -295,6 +358,17 @@
   "mariachi",
   "norteño"
  ],
+ "ethan striker": [
+  "latin pop",
+  "r&b",
+  "latin"
+ ],
+ "facel": [
+  "reggaeton",
+  "trap",
+  "latin"
+ ],
+ "facel friko rt": [],
  "faraquet": [
   "math rock",
   "post-hardcore"
@@ -310,6 +384,11 @@
   "latin",
   "trap latino"
  ],
+ "fidel rueda": [
+  "sierreño",
+  "banda sinaloense",
+  "regional mexicano"
+ ],
  "foo fighters": [
   "rock",
   "alternative rock",
@@ -324,6 +403,11 @@
   "phonk",
   "trap",
   "hip hop"
+ ],
+ "freestyle fellowship": [
+  "hip hop",
+  "vocal jazz",
+  "experimental hip hop"
  ],
  "fried by fluoride": [
   "pop punk",
@@ -349,8 +433,14 @@
   "cumbia norteña mexicana"
  ],
  "grupo maravilla de robin revilla": [],
+ "gz": [],
  "h2hell": [],
+ "herencia de grandes": [
+  "regional mexicano",
+  "sierreño"
+ ],
  "herencia de patrones": [],
+ "hermanos espinoza": [],
  "hole": [
   "alternative rock",
   "grunge",
@@ -371,17 +461,36 @@
   "hip hop",
   "latin"
  ],
+ "j cole": [
+  "hip hop"
+ ],
  "jack stauber": [
   "indie pop",
   "experimental",
   "hypnagogic pop"
  ],
+ "jake bugg": [
+  "folk",
+  "blues",
+  "alternative rock"
+ ],
+ "janet jackson": [
+  "pop",
+  "dance",
+  "r&b"
+ ],
  "jasiel nunez": [],
  "jay f": [],
+ "jay perez": [],
  "jay z": [
   "pop rap",
   "east coast hip hop",
   "hip hop"
+ ],
+ "jennifer hudson": [
+  "r&b",
+  "pop soul",
+  "contemporary r&b"
  ],
  "jerry cantrell": [
   "grunge",
@@ -394,6 +503,7 @@
   "folk"
  ],
  "jon thor birgisson": [],
+ "jorsshh": [],
  "jose alatorre": [],
  "juan cirerol": [
   "alternative country",
@@ -421,9 +531,15 @@
   "synth-pop",
   "electro house"
  ],
+ "keane": [
+  "alternative rock",
+  "piano rock",
+  "rock"
+ ],
  "kenia os": [],
  "kevis maykyy": [],
  "keyblade": [],
+ "kid cudi": [],
  "korn": [
   "nu metal",
   "alternative metal",
@@ -445,12 +561,22 @@
   "regional mexicano",
   "banda sinaloense"
  ],
+ "la joaqui": [],
  "la obsesion": [
   "neoperreo",
   "reggaeton"
  ],
  "la pajarita la paul": [],
  "la santa grifa": [],
+ "la sonora dinamita": [
+  "cumbia",
+  "latin"
+ ],
+ "la yan": [
+  "trap latino",
+  "reggaeton",
+  "hip hop"
+ ],
  "lenin ramirez": [
   "latin",
   "regional mexicano",
@@ -472,6 +598,11 @@
   "rap rock"
  ],
  "little boogie": [],
+ "logic": [
+  "hip hop",
+  "pop rap",
+  "east coast hip hop"
+ ],
  "lord lorenz": [],
  "los angeles azules": [
   "cumbia",
@@ -496,6 +627,10 @@
   "norteño",
   "regional mexicano",
   "latin"
+ ],
+ "los titanes de durango": [
+  "norteño",
+  "regional mexicano"
  ],
  "los tucanes de tijuana": [
   "corrido",
@@ -524,9 +659,24 @@
   "abstract hip hop",
   "jazz rap"
  ],
+ "macaco": [
+  "flamenco",
+  "reggae",
+  "nuevo flamenco"
+ ],
  "macklemore ryan lewis": [
   "hip hop",
   "pop rap"
+ ],
+ "maco": [],
+ "majk spirit": [
+  "hip hop"
+ ],
+ "marco antonio muniz": [],
+ "marco antonio solis": [
+  "latin",
+  "ballad",
+  "ranchera"
  ],
  "marisela": [
   "latin",
@@ -543,6 +693,12 @@
   "pop rap"
  ],
  "mi compa el chino": [],
+ "michael g": [],
+ "michael jackson": [
+  "pop",
+  "dance-pop",
+  "disco"
+ ],
  "michael wilbur": [],
  "mikel erentxun": [],
  "miki matsubara": [
@@ -566,6 +722,12 @@
   "indie rock",
   "pop"
  ],
+ "mugshot": [],
+ "muse": [
+  "alternative rock",
+  "rock",
+  "progressive rock"
+ ],
  "myke towers": [
   "reggaeton",
   "trap latino",
@@ -588,6 +750,7 @@
   "corrido tumbado"
  ],
  "neton vega": [],
+ "nina dioz": [],
  "no doubt": [
   "ska punk",
   "pop rock",
@@ -599,23 +762,43 @@
   "folk"
  ],
  "nobyn": [],
+ "not": [
+  "cloud rap",
+  "trap",
+  "alternative hip hop"
+ ],
  "notch": [
   "dancehall",
   "reggaeton",
   "reggae"
  ],
  "nsqk": [],
+ "offset": [
+  "hip hop",
+  "southern hip hop",
+  "trap"
+ ],
  "oscar maydon": [],
  "ovi": [
   "cubatón",
   "latin",
   "reggaeton"
  ],
+ "pachanga": [],
+ "pancho barraza": [
+  "tropical house",
+  "regional mexicano",
+  "latin pop"
+ ],
  "pardo": [],
  "paulina rubio": [
   "dance-pop",
   "ranchera",
   "pop rock"
+ ],
+ "paulo londra": [
+  "latin",
+  "hip hop"
  ],
  "pearl jam": [
   "grunge",
@@ -627,6 +810,13 @@
   "corrido tumbado"
  ],
  "petite meller": [],
+ "photek": [
+  "drum and bass",
+  "jungle",
+  "downtempo"
+ ],
+ "piano overlord": [],
+ "pilar montenegro": [],
  "pink floyd": [
   "progressive rock",
   "psychedelic rock",
@@ -654,6 +844,10 @@
   "alternative rock",
   "alternative metal"
  ],
+ "pyhimys": [
+  "hip hop",
+  "pop rap"
+ ],
  "queen": [
   "rock",
   "glam rock",
@@ -676,6 +870,10 @@
   "hip hop",
   "trap latino"
  ],
+ "raymix": [
+  "cumbia",
+  "latin"
+ ],
  "red hot chili peppers": [
   "funk rock",
   "alternative rock",
@@ -693,12 +891,21 @@
   "reggaeton",
   "latin"
  ],
+ "rocko": [
+  "hip hop",
+  "southern hip hop"
+ ],
  "rockwell": [],
  "rosa walton": [],
  "sadsvit": [
   "post-punk"
  ],
  "santaflow": [],
+ "schoolboy q": [
+  "gangsta rap",
+  "hip hop",
+  "west coast hip hop"
+ ],
  "seekae": [
   "electronic"
  ],
@@ -722,6 +929,10 @@
   "alternative metal",
   "rock"
  ],
+ "ski mask the slump god": [
+  "southern hip hop",
+  "hip hop"
+ ],
  "snoh aalegra": [
   "soul",
   "alternative r&b",
@@ -742,6 +953,11 @@
   "lo-fi hip hop",
   "lo-fi",
   "boom bap"
+ ],
+ "soulwax": [
+  "indie rock",
+  "electronic",
+  "alternative rock"
  ],
  "spandau ballet": [
   "new wave",
@@ -818,6 +1034,7 @@
  "the orion experience": [
   "pop"
  ],
+ "the scotts": [],
  "the shins": [
   "indie rock",
   "indie pop",
@@ -838,6 +1055,7 @@
   "southern hip hop",
   "dirty south"
  ],
+ "tian vck": [],
  "timmy trumpet": [
   "electro house",
   "house",
@@ -862,6 +1080,11 @@
   "indie rock",
   "new wave",
   "alternative rock"
+ ],
+ "trippie redd": [
+  "emo rap",
+  "hip hop",
+  "rage"
  ],
  "valentin elizalde": [
   "regional mexicano",
@@ -904,6 +1127,11 @@
  ],
  "yaga mackie": [],
  "yeri mua": [],
+ "young the giant": [
+  "indie rock",
+  "rock",
+  "indie pop"
+ ],
  "young thug": [],
  "zarcort": [],
  "zoe": [
