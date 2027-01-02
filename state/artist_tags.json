@@ -111,6 +111,11 @@
   "alternative pop",
   "hip hop"
  ],
+ "audioslave": [
+  "alternative rock",
+  "hard rock",
+  "post-grunge"
+ ],
  "autoheart": [
   "indie pop",
   "pop"
@@ -160,6 +165,9 @@
  "belafonte sensacional": [],
  "bella kay": [
   "indie pop"
+ ],
+ "bellakath": [
+  "neoperreo"
  ],
  "benee": [
   "pop",
@@ -214,6 +222,11 @@
   "indie rock",
   "indie pop"
  ],
+ "bobby pulido": [
+  "latin",
+  "tejano",
+  "cumbia"
+ ],
  "body count": [
   "metal",
   "rap metal",
@@ -255,6 +268,7 @@
  ],
  "c r o": [],
  "c tangana": [],
+ "cachirula": [],
  "cage": [
   "hip hop",
   "horrorcore",
@@ -266,6 +280,11 @@
   "garage rock"
  ],
  "calle 24": [],
+ "calvin harris": [
+  "dance-pop",
+  "edm",
+  "electronic"
+ ],
  "cameron whitcomb": [],
  "camila fernandez": [],
  "carin leon": [
@@ -316,6 +335,7 @@
   "rock",
   "shoegaze"
  ],
+ "clave especial": [],
  "cochise": [
   "trap"
  ],
@@ -334,6 +354,7 @@
  "d angello francis": [],
  "daddy yankee": [],
  "daft punk": [],
+ "dani flow": [],
  "david santos": [],
  "daviidrzs": [],
  "deady": [],
@@ -372,6 +393,10 @@
   "hip hop",
   "pop rap",
   "pop"
+ ],
+ "don miguelo": [
+  "reggaeton",
+  "latin"
  ],
  "don omar": [
   "reggaeton",
@@ -412,6 +437,9 @@
  ],
  "ele a el dominio": [
   "hip hop"
+ ],
+ "element of crime": [
+  "pop rock"
  ],
  "esdeekid": [
   "jerk",
@@ -465,10 +493,20 @@
   "alternative rock",
   "post-grunge"
  ],
+ "frank ocean": [
+  "contemporary r&b",
+  "pop",
+  "r&b"
+ ],
  "frank turner": [
   "folk punk",
   "folk",
   "punk"
+ ],
+ "franz ferdinand": [
+  "indie rock",
+  "post-punk revival",
+  "dance-punk"
  ],
  "freddie dredd": [
   "phonk",
@@ -523,6 +561,11 @@
  "grupo maravilla de robin revilla": [],
  "gz": [],
  "h2hell": [],
+ "hanson": [
+  "rock",
+  "pop soul",
+  "pop rock"
+ ],
  "he is legend": [
   "post-hardcore",
   "metal",
@@ -549,6 +592,15 @@
   "grunge",
   "power pop"
  ],
+ "hood": [
+  "post-rock",
+  "lo-fi",
+  "slowcore"
+ ],
+ "hootie the blowfish": [
+  "rock",
+  "pop rock"
+ ],
  "hozier": [
   "soul",
   "indie rock",
@@ -563,6 +615,16 @@
   "indie rock",
   "post-punk",
   "post-punk revival"
+ ],
+ "intocable": [
+  "latin",
+  "cumbia mexicana",
+  "norteño"
+ ],
+ "ivy queen": [
+  "hip hop",
+  "latin",
+  "reggaeton"
  ],
  "j balvin": [
   "reggaeton",
@@ -639,11 +701,17 @@
   "reggaeton"
  ],
  "justice": [],
+ "kain campos": [],
  "kany garcia": [],
  "kanye west": [
   "hip hop",
   "pop rap",
   "experimental hip hop"
+ ],
+ "kasabian": [
+  "alternative rock",
+  "indie rock",
+  "neo-psychedelia"
  ],
  "kavinsky": [
   "synthwave",
@@ -724,6 +792,11 @@
   "trap",
   "emo rap"
  ],
+ "limp bizkit": [
+  "nu metal",
+  "rapcore",
+  "rap metal"
+ ],
  "linkin park": [
   "nu metal",
   "rock",
@@ -785,12 +858,18 @@
   "indie rock",
   "ambient pop"
  ],
+ "lucho rk": [],
  "lynch": [
   "metal",
   "rock",
   "alternative metal"
  ],
  "m c mack": [],
+ "mac demarco": [
+  "indie rock",
+  "jangle pop",
+  "indie pop"
+ ],
  "mac miller": [
   "hip hop",
   "abstract hip hop",
@@ -836,10 +915,25 @@
   "shoegaze"
  ],
  "mattyeux": [],
+ "mc ren": [
+  "hip hop",
+  "gangsta rap",
+  "west coast hip hop"
+ ],
  "megan thee stallion": [
   "southern hip hop",
   "hip hop",
   "pop rap"
+ ],
+ "men i trust": [
+  "indie pop",
+  "dream pop",
+  "bedroom pop"
+ ],
+ "metric": [
+  "indie rock",
+  "new wave",
+  "pop"
  ],
  "mi compa el chino": [],
  "michael g": [],
@@ -854,6 +948,11 @@
   "city pop",
   "j-pop",
   "jazz"
+ ],
+ "mild high club": [
+  "psychedelic",
+  "hypnagogic pop",
+  "neo-psychedelia"
  ],
  "mollie elizabeth": [],
  "moon walker": [
@@ -871,6 +970,7 @@
   "indie rock",
   "pop"
  ],
+ "moy bobadilla": [],
  "mugshot": [],
  "muse": [
   "alternative rock",
@@ -908,6 +1008,7 @@
   "latin"
  ],
  "nina dioz": [],
+ "nio garcia": [],
  "nirvana": [
   "grunge",
   "alternative rock",
@@ -934,6 +1035,11 @@
   "reggaeton",
   "reggae"
  ],
+ "nothing but thieves": [
+  "rock",
+  "alternative rock",
+  "pop rock"
+ ],
  "nsqk": [],
  "nxworries": [
   "hip hop",
@@ -955,6 +1061,7 @@
   "post-hardcore"
  ],
  "oscar maydon": [],
+ "oscar ortiz": [],
  "outkast": [
   "hip hop",
   "southern hip hop",
@@ -1042,6 +1149,11 @@
   "alternative rock",
   "alternative metal"
  ],
+ "psychedelic horseshit": [
+  "shitgaze",
+  "noise pop",
+  "lo-fi"
+ ],
  "pyhimys": [
   "hip hop",
   "pop rap"
@@ -1061,6 +1173,7 @@
   "hard rock",
   "alternative rock"
  ],
+ "quevedo": [],
  "radiohead": [
   "alternative rock",
   "art rock",
@@ -1114,6 +1227,7 @@
   "post-punk"
  ],
  "santaflow": [],
+ "saul villarreal": [],
  "schoolboy q": [
   "gangsta rap",
   "hip hop",
@@ -1143,9 +1257,19 @@
   "alternative metal",
   "rock"
  ],
+ "six organs of admittance": [
+  "experimental",
+  "rock",
+  "psychedelic"
+ ],
  "ski mask the slump god": [
   "southern hip hop",
   "hip hop"
+ ],
+ "slipknot": [
+  "nu metal",
+  "alternative metal",
+  "metal"
  ],
  "snoh aalegra": [
   "soul",
@@ -1173,6 +1297,11 @@
   "electronic",
   "alternative rock"
  ],
+ "south": [
+  "indie rock",
+  "alternative rock",
+  "britpop"
+ ],
  "spandau ballet": [
   "new wave",
   "pop",
@@ -1182,10 +1311,14 @@
   "reggaeton"
  ],
  "starlighters": [],
+ "stereomud": [],
  "stone temple pilots": [
   "grunge",
   "alternative rock",
   "hard rock"
+ ],
+ "strawberry guy": [
+  "bedroom pop"
  ],
  "stuck mojo": [
   "rap metal",
@@ -1198,6 +1331,11 @@
   "power pop"
  ],
  "supersonic dragon wagon": [],
+ "system of a down": [
+  "alternative metal",
+  "alternative rock",
+  "nu metal"
+ ],
  "sza": [
   "contemporary r&b",
   "electronic",
@@ -1244,6 +1382,20 @@
  "the duke spirit": [
   "indie rock",
   "alternative rock"
+ ],
+ "the good life": [
+  "indie rock",
+  "folk rock"
+ ],
+ "the killers": [
+  "alternative rock",
+  "indie rock",
+  "pop rock"
+ ],
+ "the last shadow puppets": [
+  "indie rock",
+  "baroque pop",
+  "chamber pop"
  ],
  "the marias": [
   "indie pop",
@@ -1330,6 +1482,10 @@
   "hip hop",
   "rage"
  ],
+ "tullycraft": [
+  "indie pop",
+  "indie folk"
+ ],
  "valentin elizalde": [
   "regional mexicano",
   "corrido",
@@ -1345,6 +1501,10 @@
   "latin"
  ],
  "victor mendivil": [],
+ "victor valverde": [],
+ "violent vira": [
+  "rock"
+ ],
  "warrant": [
   "glam metal",
   "hard rock",
@@ -1356,6 +1516,12 @@
   "soul"
  ],
  "westerman": [],
+ "wilco": [
+  "alternative rock",
+  "folk rock",
+  "indie rock"
+ ],
+ "willy william": [],
  "wire": [
   "post-punk",
   "punk rock",
